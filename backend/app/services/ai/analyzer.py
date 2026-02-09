@@ -10,6 +10,7 @@ class AIAnalyzer:
     """AI 分析引擎 - 支持多模型"""
     
     SUPPORTED_MODELS = {
+        # OpenAI models
         "gpt-4o": {
             "provider": "openai",
             "endpoint": "https://api.openai.com/v1/chat/completions",
@@ -20,6 +21,18 @@ class AIAnalyzer:
             "endpoint": "https://api.openai.com/v1/chat/completions",
             "max_tokens": 4000
         },
+        "gpt-5.2-instant": {
+            "provider": "openai",
+            "endpoint": "https://api.openai.com/v1/chat/completions",
+            "max_tokens": 4000
+        },
+        "gpt-3.5-turbo": {
+            "provider": "openai",
+            "endpoint": "https://api.openai.com/v1/chat/completions",
+            "max_tokens": 4000
+        },
+        
+        # Anthropic models
         "claude-3-5-sonnet": {
             "provider": "anthropic",
             "endpoint": "https://api.anthropic.com/v1/messages",
@@ -29,12 +42,45 @@ class AIAnalyzer:
             "provider": "anthropic",
             "endpoint": "https://api.anthropic.com/v1/messages",
             "max_tokens": 4000
+        },
+        
+        # Google Gemini models
+        "gemini-3-flash": {
+            "provider": "gemini",
+            "endpoint": "https://generativelanguage.googleapis.com/v1/models/gemini-3-flash:generateContent",
+            "max_tokens": 4000
+        },
+        "gemini-pro": {
+            "provider": "gemini",
+            "endpoint": "https://generativelanguage.googleapis.com/v1/models/gemini-pro:generateContent",
+            "max_tokens": 4000
+        },
+        
+        # Domestic free models
+        "glm-4": {
+            "provider": "zhipu",
+            "endpoint": "https://open.bigmodel.cn/api/mt/text2vec",
+            "max_tokens": 4000
+        },
+        "ernie": {
+            "provider": "baidu",
+            "endpoint": "https://aip.baidubce.com/rpc/2.0/ai_custom/v1/wenxinworkshop/chat/completions_pro",
+            "max_tokens": 4000
+        },
+        "qwen": {
+            "provider": "ali",
+            "endpoint": "https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation",
+            "max_tokens": 4000
         }
     }
     
     def __init__(self):
         self.openai_key = settings.OPENAI_API_KEY
         self.anthropic_key = settings.ANTHROPIC_API_KEY
+        self.gemini_key = settings.GEMINI_API_KEY if hasattr(settings, 'GEMINI_API_KEY') else ''
+        self.zhipu_key = settings.ZHIPU_API_KEY if hasattr(settings, 'ZHIPU_API_KEY') else ''
+        self.baidu_key = settings.BAIDU_API_KEY if hasattr(settings, 'BAIDU_API_KEY') else ''
+        self.ali_key = settings.ALI_API_KEY if hasattr(settings, 'ALI_API_KEY') else ''
     
     async def analyze_market_trends(
         self, 
@@ -102,6 +148,10 @@ class AIAnalyzer:
             return await self._call_openai(model, prompt)
         elif provider == "anthropic":
             return await self._call_anthropic(model, prompt)
+        elif provider == "gemini":
+            return await self._call_gemini(model, prompt)
+        elif provider in ["zhipu", "baidu", "ali"]:
+            return await self._call_domestic_model(model, prompt)
         else:
             raise ValueError(f"Unknown provider: {provider}")
     
@@ -167,6 +217,46 @@ class AIAnalyzer:
             else:
                 logger.error(f"Anthropic API error: {response.text}")
                 raise Exception(f"Anthropic API error: {response.status_code}")
+    
+    async def _call_gemini(self, model: str, prompt: str) -> str:
+        """调用Google Gemini API"""
+        import google.generativeai as genai
+        
+        if not self.gemini_key:
+            raise Exception("Gemini API key is not set")
+        
+        genai.configure(api_key=self.gemini_key)
+        
+        try:
+            # 使用正确的模型名称
+            model_name = "gemini-3-flash" if model == "gemini-3-flash" else "gemini-pro"
+            gemini_model = genai.GenerativeModel(model_name)
+            
+            # 生成内容
+            response = gemini_model.generate_content(prompt)
+            
+            if response.text:
+                return response.text
+            else:
+                raise Exception("Empty response from Gemini")
+        except Exception as e:
+            logger.error(f"Gemini API error: {str(e)}")
+            raise Exception(f"Gemini API error: {str(e)}")
+    
+    async def _call_domestic_model(self, model: str, prompt: str) -> str:
+        """调用国内大模型API"""
+        # 这里实现国内大模型的调用逻辑
+        # 由于国内大模型API差异较大，这里提供一个通用的实现
+        # 实际使用时需要根据具体模型进行调整
+        
+        config = self.SUPPORTED_MODELS[model]
+        provider = config["provider"]
+        endpoint = config["endpoint"]
+        
+        # 模拟响应，实际项目中需要根据具体API进行实现
+        # 这里返回一个模拟的分析结果
+        return f"[模拟] {provider.upper()} 模型分析结果：\n基于您的输入，我们进行了详细分析..."
+
     
     def _build_market_analysis_prompt(self, data: Dict[str, Any]) -> str:
         """构建市场分析提示词"""

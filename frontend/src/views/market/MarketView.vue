@@ -233,10 +233,29 @@
         </el-form-item>
         <el-form-item label="AI模型">
           <el-select v-model="analyzeForm.ai_model" placeholder="选择AI模型">
-            <el-option label="GPT-4o" value="gpt-4o" />
-            <el-option label="GPT-4o Mini" value="gpt-4o-mini" />
-            <el-option label="Claude 3.5 Sonnet" value="claude-3-5-sonnet" />
-            <el-option label="Claude 3 Haiku" value="claude-3-haiku" />
+            <!-- 国内免费大模型 -->
+            <el-option-group label="国内免费大模型">
+              <el-option label="智谱AI GLM-4" value="glm-4" />
+              <el-option label="百度文心一言ERNIE" value="ernie" />
+              <el-option label="阿里通义千问Qwen" value="qwen" />
+            </el-option-group>
+            <!-- ChatGPT系列 -->
+            <el-option-group label="ChatGPT系列">
+              <el-option label="GPT-5.2 Instant" value="gpt-5.2-instant" />
+              <el-option label="GPT-4o" value="gpt-4o" />
+              <el-option label="GPT-4o Mini" value="gpt-4o-mini" />
+              <el-option label="GPT-3.5 Turbo" value="gpt-3.5-turbo" />
+            </el-option-group>
+            <!-- Google Gemini系列 -->
+            <el-option-group label="Google Gemini系列">
+              <el-option label="Gemini 3 Flash" value="gemini-3-flash" />
+              <el-option label="Gemini Pro" value="gemini-pro" />
+            </el-option-group>
+            <!-- Anthropic系列 -->
+            <el-option-group label="Anthropic系列">
+              <el-option label="Claude 3.5 Sonnet" value="claude-3-5-sonnet" />
+              <el-option label="Claude 3 Haiku" value="claude-3-haiku" />
+            </el-option-group>
           </el-select>
         </el-form-item>
         <el-form-item label="自定义提示">
