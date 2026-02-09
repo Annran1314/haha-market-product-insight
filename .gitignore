@@ -92,3 +92,6 @@ Thumbs.db
 
 # TypeScript
 *.tsbuildinfo
+
+# Trae IDE files
+.trae/

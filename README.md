@@ -22,9 +22,12 @@ HAHA 全球市场竞品情报系统是一个企业级竞争情报平台，通过
 
 ### 1. 市场洞察模块 (Market Intelligence)
 - 覆盖7大市场：中国、北美、欧洲、澳新、日韩、东南亚、中东
-- 支持多模型选择：GPT-4o, Claude 3.5, Llama 3
+- 支持多模型选择：
+  - **国际主流模型**：GPT-5.2 Instant、GPT-4o、GPT-4o Mini、Gemini 3 Flash、Gemini Pro、Claude 3.5 Sonnet、Claude 3 Haiku
+  - **国内免费大模型**：智谱AI GLM-4、百度文心一言ERNIE、阿里通义千问Qwen
 - 自定义 Prompt 输出报告
 - 核心产出：市场趋势分析及 "HAHA 领先行动建议"
+- 模型配置：在系统设置页面可配置默认模型和API密钥
 
 ### 2. 舆情分析模块 (Public Sentiment)
 - 海外渠道：Google News, Instagram, Facebook, TikTok
@@ -48,16 +51,29 @@ HAHA 全球市场竞品情报系统是一个企业级竞争情报平台，通过
 - 私有知识库：PDF、Word、网页导入
 - 快速问答：自然语言查询历史项目
 - 系统设置：外部模型 API 及本地模型训练
+- 模型配置：多模型选择和默认模型设置
+
+### 6. 登录认证系统
+- **登录页面**：提供用户名/密码登录界面
+- **认证机制**：基于JWT令牌的认证系统
+- **权限控制**：基于角色的权限管理（admin、editor、user）
+- **演示账号**：
+  - 用户名：admin
+  - 密码：admin123
+- **登录状态**：自动保存登录状态，支持退出登录
+- **访问控制**：未登录用户自动重定向到登录页面
 
 ## 技术栈
 
 ### 后端
 - **框架**: FastAPI (Python)
-- **数据库**: PostgreSQL
+- **数据库**: PostgreSQL (推荐) / SQLite (开发)
 - **缓存**: Redis
 - **任务队列**: Celery
-- **AI/ML**: LangChain, OpenAI, Anthropic
+- **AI/ML**: LangChain, OpenAI, Anthropic, Google Generative AI
 - **向量数据库**: ChromaDB
+- **数据库迁移**: Alembic
+- **认证**: JWT
 
 ### 前端
 - **框架**: Vue 3 + TypeScript
@@ -71,7 +87,8 @@ HAHA 全球市场竞品情报系统是一个企业级竞争情报平台，通过
 ### 环境要求
 - Python 3.11+
 - Node.js 20+
-- PostgreSQL 15+
+- PostgreSQL 15+ (推荐，用于生产环境)
+- SQLite (内置，用于开发环境)
 - Redis 7+
 
 ### 安装步骤
@@ -127,17 +144,31 @@ haha-intelligence-system/
 │   │   └── services/            # 业务逻辑
 │   │       ├── ai/              # AI 服务
 │   │       └── crawler/         # 爬虫服务
-│   ├── requirements.txt
-│   └── Dockerfile
+│   ├── alembic/                 # 数据库迁移工具
+│   ├── .env.example             # 环境变量示例
+│   ├── DATABASE.md              # 数据库配置文档
+│   ├── Dockerfile               # Docker 构建文件
+│   ├── alembic.ini              # Alembic 配置文件
+│   └── requirements.txt         # Python 依赖
 ├── frontend/
 │   ├── src/
 │   │   ├── api/                 # API 接口
-│   │   ├── views/               # 页面组件
 │   │   ├── components/          # 公共组件
-│   │   └── stores/              # Pinia 状态
-│   ├── package.json
-│   └── Dockerfile
-└── docker-compose.yml
+│   │   ├── layouts/             # 布局组件
+│   │   ├── router/              # 路由配置
+│   │   ├── stores/              # Pinia 状态管理
+│   │   ├── styles/              # 样式文件
+│   │   ├── views/               # 页面组件
+│   │   ├── App.vue              # 根组件
+│   │   └── main.ts              # 入口文件
+│   ├── Dockerfile               # Docker 构建文件
+│   ├── index.html               # HTML 模板
+│   ├── package.json             # npm 依赖
+│   ├── tsconfig.json            # TypeScript 配置
+│   └── vite.config.ts           # Vite 配置
+├── .gitignore                   # Git 忽略文件
+├── README.md                    # 项目文档
+└── docker-compose.yml           # Docker Compose 配置
 ```
 
 ## 数据采集频率
