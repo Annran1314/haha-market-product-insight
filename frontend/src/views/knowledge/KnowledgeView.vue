@@ -107,7 +107,7 @@
                 v-model="userQuery"
                 type="textarea"
                 :rows="3"
-                placeholder="输入您的问题，例如：去年欧洲项目失败原因是什么？"
+                placeholder="输入您的问题，例如：2025年北美市场快速增长的原因是什么"
                 @keyup.enter.ctrl="sendQuery"
               />
               <div class="input-actions">

@@ -140,6 +140,31 @@
         </el-table-column>
       </el-table>
     </el-dialog>
+
+    <!-- 添加用户对话框 -->
+    <el-dialog v-model="showAddUserDialog" title="添加用户" width="600px">
+      <el-form :model="addUserForm" label-width="100px" :rules="addUserRules" ref="addUserFormRef">
+        <el-form-item label="用户名" prop="username">
+          <el-input v-model="addUserForm.username" placeholder="请输入用户名" />
+        </el-form-item>
+        <el-form-item label="邮箱" prop="email">
+          <el-input v-model="addUserForm.email" type="email" placeholder="请输入邮箱" />
+        </el-form-item>
+        <el-form-item label="密码" prop="password">
+          <el-input v-model="addUserForm.password" type="password" placeholder="请输入密码" show-password />
+        </el-form-item>
+        <el-form-item label="角色" prop="role">
+          <el-select v-model="addUserForm.role" placeholder="选择角色">
+            <el-option label="管理员" value="admin" />
+            <el-option label="普通用户" value="user" />
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="showAddUserDialog = false">取消</el-button>
+        <el-button type="primary" @click="submitAddUser">确定</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -186,6 +211,58 @@ const showUserDialog = ref(false)
 const showTaskDialog = ref(false)
 const showAddUserDialog = ref(false)
 const loading = ref(false)
+
+// 添加用户表单
+const addUserForm = ref({
+  username: '',
+  email: '',
+  password: '',
+  role: 'user'
+})
+
+const addUserRules = ref({
+  username: [
+    { required: true, message: '请输入用户名', trigger: 'blur' },
+    { min: 3, max: 20, message: '长度在 3 到 20 个字符', trigger: 'blur' }
+  ],
+  email: [
+    { required: true, message: '请输入邮箱', trigger: 'blur' },
+    { type: 'email', message: '请输入正确的邮箱地址', trigger: 'blur' }
+  ],
+  password: [
+    { required: true, message: '请输入密码', trigger: 'blur' },
+    { min: 6, message: '密码长度至少 6 位', trigger: 'blur' }
+  ],
+  role: [
+    { required: true, message: '请选择角色', trigger: 'change' }
+  ]
+})
+
+const addUserFormRef = ref<any>(null)
+
+const submitAddUser = async () => {
+  if (!addUserFormRef.value) return
+  
+  try {
+    await addUserFormRef.value.validate()
+    await adminApi.createUser(addUserForm.value)
+    ElMessage.success('添加用户成功')
+    showAddUserDialog.value = false
+    // 重置表单
+    addUserForm.value = {
+      username: '',
+      email: '',
+      password: '',
+      role: 'user'
+    }
+    // 刷新用户列表
+    await fetchUsers()
+  } catch (error: any) {
+    if (error !== 'cancel') {
+      ElMessage.error('添加失败')
+    }
+  }
+}
 
 const goBack = () => {
   router.push('/')

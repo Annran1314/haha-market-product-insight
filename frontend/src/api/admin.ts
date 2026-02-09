@@ -59,5 +59,10 @@ export const adminApi = {
   // 健康检查
   healthCheck() {
     return request.get('/admin/health')
+  },
+
+  // 创建用户
+  createUser(userData: any) {
+    return request.post('/admin/users', userData)
   }
 }

@@ -21,8 +21,8 @@ api_router.include_router(
 )
 api_router.include_router(
     sentiment.router, 
-    prefix="/sentiment", 
-    tags=["舆情分析"]
+    prefix="/ai-analysis", 
+    tags=["AI分析"]
 )
 api_router.include_router(
     competitor.router, 

@@ -22,7 +22,7 @@ sentiment_analyzer = SentimentAnalyzer()
 
 @router.get("/platforms")
 async def get_platforms():
-    """获取支持的舆情平台"""
+    """获取支持的平台"""
     return {
         "overseas": settings.OVERSEAS_PLATFORMS,
         "domestic": settings.DOMESTIC_PLATFORMS
@@ -30,13 +30,13 @@ async def get_platforms():
 
 
 @router.get("/data", response_model=List[SentimentDataResponse])
-async def list_sentiment_data(
+async def list_analysis_data(
     platform: Optional[str] = None,
     region: Optional[str] = None,
     days: int = Query(default=7, ge=1, le=90),
     db: Session = Depends(get_db)
 ):
-    """获取舆情数据列表"""
+    """获取分析数据列表"""
     query = db.query(SentimentData)
     
     if platform:
@@ -51,11 +51,11 @@ async def list_sentiment_data(
 
 
 @router.post("/data", response_model=SentimentDataResponse)
-async def create_sentiment_data(
+async def create_analysis_data(
     data: SentimentDataCreate,
     db: Session = Depends(get_db)
 ):
-    """创建舆情数据"""
+    """创建分析数据"""
     db_data = SentimentData(**data.dict())
     db.add(db_data)
     db.commit()
@@ -64,13 +64,13 @@ async def create_sentiment_data(
 
 
 @router.post("/upload")
-async def upload_sentiment_file(
+async def upload_analysis_file(
     file: UploadFile = File(...),
     platform: str = "manual",
     region: str = "",
     db: Session = Depends(get_db)
 ):
-    """上传舆情数据文件 (Excel/CSV)"""
+    """上传分析数据文件 (Excel/CSV)"""
     try:
         content = await file.read()
         
@@ -108,14 +108,14 @@ async def upload_sentiment_file(
 
 
 @router.post("/analyze")
-async def analyze_sentiment(
+async def analyze_data(
     data_ids: List[int],
     aspects: Optional[List[str]] = None,
     use_ai: bool = True,
     db: Session = Depends(get_db)
 ):
     """
-    对舆情数据进行情感分析
+    对数据进行AI分析
     
     - data_ids: 要分析的数据ID列表
     - aspects: 分析维度 (如: ["稳定性", "外观", "维护便利性"])
@@ -158,13 +158,13 @@ async def analyze_sentiment(
 
 
 @router.get("/dashboard", response_model=SentimentDashboard)
-async def get_sentiment_dashboard(
+async def get_analysis_dashboard(
     region: str,
     platform: Optional[str] = None,
     days: int = Query(default=30, ge=1, le=90),
     db: Session = Depends(get_db)
 ):
-    """获取舆情分析仪表盘数据"""
+    """获取AI分析仪表盘数据"""
     # 基础查询
     query = db.query(SentimentData).filter(SentimentData.region == region)
     
@@ -256,7 +256,7 @@ async def list_analyses(
     data_id: Optional[int] = None,
     db: Session = Depends(get_db)
 ):
-    """获取情感分析结果列表"""
+    """获取AI分析结果列表"""
     query = db.query(SentimentAnalysis)
     
     if data_id:
@@ -266,8 +266,8 @@ async def list_analyses(
 
 
 @router.delete("/data/{data_id}")
-async def delete_sentiment_data(data_id: int, db: Session = Depends(get_db)):
-    """删除舆情数据"""
+async def delete_analysis_data(data_id: int, db: Session = Depends(get_db)):
+    """删除分析数据"""
     data = db.query(SentimentData).filter(SentimentData.id == data_id).first()
     if not data:
         raise HTTPException(status_code=404, detail="数据不存在")
