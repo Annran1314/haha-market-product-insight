@@ -863,6 +863,7 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .competitor-container {
+  background-color: #ffffff;
   padding: 20px;
 }
 
@@ -874,6 +875,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   padding: 10px;
+  background-color: #ffffff;
 }
 
 .stat-icon {
@@ -883,7 +885,6 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
   margin-right: 15px;
 }
 
@@ -894,33 +895,40 @@ onMounted(() => {
 .stat-value {
   font-size: 24px;
   font-weight: bold;
-  color: #303133;
+  color: #000000;
 }
 
 .stat-label {
   font-size: 14px;
-  color: #909399;
+  color: #666666;
   margin-top: 5px;
 }
 
 .filter-card {
   margin-bottom: 20px;
+  :deep(.el-card__body) {
+    background-color: #ffffff;
+  }
 
   .action-buttons {
     margin-top: 15px;
     padding-top: 15px;
-    border-top: 1px solid #ebeef5;
+    border-top: 1px solid #e0e0e0;
   }
 }
 
 .list-card {
   margin-bottom: 20px;
+  :deep(.el-card__body) {
+    background-color: #ffffff;
+  }
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  color: #000000;
 }
 
 .card-view {
@@ -928,6 +936,9 @@ onMounted(() => {
     margin-bottom: 20px;
     cursor: pointer;
     transition: all 0.3s;
+    :deep(.el-card__body) {
+      background-color: #ffffff;
+    }
 
     &:hover {
       transform: translateY(-5px);
@@ -947,6 +958,7 @@ onMounted(() => {
       .competitor-info {
         h3 {
           margin: 0 0 5px 0;
+          color: #000000;
         }
       }
     }
@@ -956,7 +968,7 @@ onMounted(() => {
 
       p {
         margin: 5px 0;
-        color: #606266;
+        color: #666666;
 
         a {
           color: #409EFF;
@@ -992,7 +1004,7 @@ onMounted(() => {
 
     h4 {
       margin-bottom: 15px;
-      color: #409EFF;
+      color: #000000;
     }
 
     .tag-item {
@@ -1014,6 +1026,7 @@ onMounted(() => {
 
   h3 {
     margin: 0;
+    color: #000000;
   }
 }
 
@@ -1025,7 +1038,7 @@ onMounted(() => {
 
 .spec-item {
   margin: 2px 0;
-  color: #606266;
+  color: #333333;
 }
 
 .change-header {
@@ -1036,6 +1049,7 @@ onMounted(() => {
   .change-field {
     margin-left: 10px;
     font-weight: bold;
+    color: #000000;
   }
 }
 
@@ -1044,7 +1058,7 @@ onMounted(() => {
     margin: 5px 0;
 
     .label {
-      color: #909399;
+      color: #666666;
       margin-right: 10px;
     }
 

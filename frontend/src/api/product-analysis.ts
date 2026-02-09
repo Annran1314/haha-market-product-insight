@@ -68,7 +68,7 @@ export interface ScriptQuery {
 // 获取统计数据
 function getComparisonStats(): Promise<ComparisonStats> {
   return request({
-    url: '/api/v1/product-analysis/stats',
+    url: '/product-analysis/stats',
     method: 'get'
   })
 }
@@ -76,7 +76,7 @@ function getComparisonStats(): Promise<ComparisonStats> {
 // 获取对比列表
 function getComparisons(params?: ComparisonQuery): Promise<{ items: ComparisonItem[]; total: number }> {
   return request({
-    url: '/api/v1/product-analysis/comparisons',
+    url: '/product-analysis/comparisons',
     method: 'get',
     params
   })
@@ -85,7 +85,7 @@ function getComparisons(params?: ComparisonQuery): Promise<{ items: ComparisonIt
 // 获取单个对比详情
 function getComparisonDetail(id: number): Promise<ComparisonItem> {
   return request({
-    url: `/api/v1/product-analysis/comparisons/${id}`,
+    url: `/product-analysis/comparisons/${id}`,
     method: 'get'
   })
 }
@@ -93,7 +93,7 @@ function getComparisonDetail(id: number): Promise<ComparisonItem> {
 // 创建对比
 function createComparison(data: Partial<ComparisonItem>): Promise<ComparisonItem> {
   return request({
-    url: '/api/v1/product-analysis/comparisons',
+    url: '/product-analysis/comparisons',
     method: 'post',
     data
   })
@@ -102,7 +102,7 @@ function createComparison(data: Partial<ComparisonItem>): Promise<ComparisonItem
 // 更新对比
 function updateComparison(id: number, data: Partial<ComparisonItem>): Promise<ComparisonItem> {
   return request({
-    url: `/api/v1/product-analysis/comparisons/${id}`,
+    url: `/product-analysis/comparisons/${id}`,
     method: 'put',
     data
   })
@@ -111,7 +111,7 @@ function updateComparison(id: number, data: Partial<ComparisonItem>): Promise<Co
 // 删除对比
 function deleteComparison(id: number): Promise<void> {
   return request({
-    url: `/api/v1/product-analysis/comparisons/${id}`,
+    url: `/product-analysis/comparisons/${id}`,
     method: 'delete'
   })
 }
@@ -122,7 +122,7 @@ function generateComparison(data: {
   competitor_product_id: number
 }): Promise<ComparisonItem> {
   return request({
-    url: '/api/v1/product-analysis/comparisons/generate',
+    url: '/product-analysis/comparisons/generate',
     method: 'post',
     data
   })
@@ -131,7 +131,7 @@ function generateComparison(data: {
 // 获取话术列表
 function getScripts(params?: ScriptQuery): Promise<{ items: SalesScript[]; total: number }> {
   return request({
-    url: '/api/v1/product-analysis/scripts',
+    url: '/product-analysis/scripts',
     method: 'get',
     params
   })
@@ -140,7 +140,7 @@ function getScripts(params?: ScriptQuery): Promise<{ items: SalesScript[]; total
 // 获取话术详情
 function getScriptDetail(id: number): Promise<SalesScript> {
   return request({
-    url: `/api/v1/product-analysis/scripts/${id}`,
+    url: `/product-analysis/scripts/${id}`,
     method: 'get'
   })
 }
@@ -148,7 +148,7 @@ function getScriptDetail(id: number): Promise<SalesScript> {
 // 创建话术
 function createScript(data: Partial<SalesScript>): Promise<SalesScript> {
   return request({
-    url: '/api/v1/product-analysis/scripts',
+    url: '/product-analysis/scripts',
     method: 'post',
     data
   })
@@ -157,7 +157,7 @@ function createScript(data: Partial<SalesScript>): Promise<SalesScript> {
 // 更新话术
 function updateScript(id: number, data: Partial<SalesScript>): Promise<SalesScript> {
   return request({
-    url: `/api/v1/product-analysis/scripts/${id}`,
+    url: `/product-analysis/scripts/${id}`,
     method: 'put',
     data
   })
@@ -166,7 +166,7 @@ function updateScript(id: number, data: Partial<SalesScript>): Promise<SalesScri
 // 删除话术
 function deleteScript(id: number): Promise<void> {
   return request({
-    url: `/api/v1/product-analysis/scripts/${id}`,
+    url: `/product-analysis/scripts/${id}`,
     method: 'delete'
   })
 }
@@ -174,7 +174,7 @@ function deleteScript(id: number): Promise<void> {
 // 获取HAHA产品列表
 function getHahaProducts(): Promise<{ id: number; name: string; specs: Record<string, string> }[]> {
   return request({
-    url: '/api/v1/product-analysis/haha-products',
+    url: '/product-analysis/haha-products',
     method: 'get'
   })
 }
@@ -182,7 +182,7 @@ function getHahaProducts(): Promise<{ id: number; name: string; specs: Record<st
 // 获取竞品产品列表
 function getCompetitorProducts(competitorId?: number): Promise<{ id: number; name: string; competitor_id: number; competitor_name: string; specs: Record<string, string> }[]> {
   return request({
-    url: '/api/v1/product-analysis/competitor-products',
+    url: '/product-analysis/competitor-products',
     method: 'get',
     params: competitorId ? { competitor_id: competitorId } : undefined
   })

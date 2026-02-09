@@ -327,6 +327,9 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .knowledge-view {
+  background-color: #ffffff;
+  padding: 20px;
+  
   .mt-20 {
     margin-top: 20px;
   }
@@ -335,12 +338,28 @@ onMounted(() => {
     margin-bottom: 20px;
   }
   
+  :deep(.el-card) {
+    background-color: #ffffff;
+    border: 1px solid #e0e0e0;
+    
+    :deep(.el-card__body) {
+      background-color: #ffffff;
+    }
+    
+    :deep(.el-card__header) {
+      background-color: #ffffff;
+      color: #000000;
+      border-bottom: 1px solid #e0e0e0;
+    }
+  }
+  
   .doc-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 12px;
-    border-bottom: 1px solid #ebeef5;
+    border-bottom: 1px solid #e0e0e0;
+    background-color: #ffffff;
     
     .doc-info {
       flex: 1;
@@ -350,7 +369,7 @@ onMounted(() => {
         align-items: center;
         gap: 8px;
         font-weight: 500;
-        color: #303133;
+        color: #000000;
       }
       
       .doc-meta {
@@ -361,7 +380,7 @@ onMounted(() => {
         
         .doc-time {
           font-size: 12px;
-          color: #909399;
+          color: #666666;
         }
       }
     }
@@ -381,7 +400,7 @@ onMounted(() => {
       flex: 1;
       overflow-y: auto;
       padding: 16px;
-      background-color: #f5f7fa;
+      background-color: #f8f9fa;
       border-radius: 8px;
       margin-bottom: 16px;
       
@@ -401,8 +420,9 @@ onMounted(() => {
         
         &.assistant {
           .message-content {
-            background-color: #fff;
-            border: 1px solid #ebeef5;
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            color: #000000;
           }
         }
         
@@ -416,12 +436,12 @@ onMounted(() => {
             margin-top: 12px;
             
             .source-content {
-              color: #606266;
+              color: #333333;
               font-size: 13px;
             }
             
             .source-score {
-              color: #909399;
+              color: #666666;
               font-size: 12px;
               margin-top: 4px;
             }
@@ -436,8 +456,19 @@ onMounted(() => {
         justify-content: space-between;
         align-items: center;
         margin-top: 8px;
+        color: #000000;
       }
     }
+  }
+  
+  :deep(.el-descriptions__cell) {
+    color: #000000;
+    border-color: #e0e0e0;
+  }
+  
+  :deep(.el-descriptions__label) {
+    color: #000000;
+    font-weight: 600;
   }
 }
 </style>

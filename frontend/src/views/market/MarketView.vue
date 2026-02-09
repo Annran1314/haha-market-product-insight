@@ -1,27 +1,25 @@
 <template>
   <div class="market-container">
-    <el-page-header title="市场洞察" @back="goBack" />
+    <h1 class="page-title">市场洞察</h1>
     
     <!-- 统计卡片 -->
-    <el-row :gutter="20" class="stats-row">
+    <el-row :gutter="30" class="stats-row">
       <el-col :span="6" v-for="stat in marketStats" :key="stat.label">
-        <el-card shadow="hover">
-          <div class="stat-item">
-            <div class="stat-icon" :style="{ backgroundColor: stat.color }">
-              <el-icon :size="24"><component :is="stat.icon" /></el-icon>
-            </div>
-            <div class="stat-info">
-              <div class="stat-value">{{ stat.value }}</div>
-              <div class="stat-label">{{ stat.label }}</div>
-            </div>
+        <div class="stat-card">
+          <div class="stat-icon">
+            <el-icon :size="24"><component :is="stat.icon" /></el-icon>
           </div>
-        </el-card>
+          <div class="stat-info">
+            <div class="stat-value data-highlight">{{ stat.value }}</div>
+            <div class="stat-label">{{ stat.label }}</div>
+          </div>
+        </div>
       </el-col>
     </el-row>
 
     <!-- 筛选和操作 -->
-    <el-card class="filter-card">
-      <el-form :inline="true" :model="filterForm">
+    <div class="filter-section">
+      <el-form :inline="true" :model="filterForm" class="filter-form">
         <el-form-item label="地区">
           <el-select v-model="filterForm.region" placeholder="选择地区" clearable>
             <el-option
@@ -55,104 +53,111 @@
       </el-form>
       
       <div class="action-buttons">
-        <el-button type="success" @click="showAddDialog = true">
+        <el-button type="primary" @click="showAddDialog = true">
           <el-icon><Plus /></el-icon>新增情报
         </el-button>
         <el-button type="warning" @click="showAnalyzeDialog = true">
           <el-icon><TrendCharts /></el-icon>AI分析
         </el-button>
       </div>
-    </el-card>
+    </div>
 
     <!-- 情报列表 -->
-    <el-card class="list-card">
-      <template #header>
-        <div class="card-header">
-          <span>市场情报列表</span>
-          <el-radio-group v-model="viewMode" size="small">
-            <el-radio-button label="list">列表</el-radio-button>
-            <el-radio-button label="chart">图表</el-radio-button>
-          </el-radio-group>
-        </div>
-      </template>
+    <div class="list-section">
+      <div class="section-header">
+        <h2 class="section-title">市场情报列表</h2>
+        <el-radio-group v-model="viewMode" size="small" class="view-mode-toggle">
+          <el-radio-button label="list">列表</el-radio-button>
+          <el-radio-button label="chart">图表</el-radio-button>
+        </el-radio-group>
+      </div>
       
       <!-- 列表视图 -->
-      <el-table v-if="viewMode === 'list'" :data="intelligenceList" v-loading="loading">
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="title" label="标题" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="region" label="地区" width="100">
-          <template #default="{ row }">
-            <el-tag size="small">{{ row.region }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="source_type" label="类型" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getTypeTag(row.source_type)" size="small">
-              {{ getTypeLabel(row.source_type) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="source" label="来源" width="150" show-overflow-tooltip />
-        <el-table-column prop="created_at" label="时间" width="180">
-          <template #default="{ row }">
-            {{ formatDate(row.created_at) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="150" fixed="right">
-          <template #default="{ row }">
-            <el-button type="primary" size="small" @click="viewDetail(row)">查看</el-button>
-            <el-button type="danger" size="small" @click="deleteIntelligence(row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+      <div v-if="viewMode === 'list'" class="list-view">
+        <el-table :data="intelligenceList" v-loading="loading" class="intelligence-table">
+          <el-table-column prop="id" label="ID" width="80" />
+          <el-table-column prop="title" label="标题" min-width="200" show-overflow-tooltip />
+          <el-table-column prop="region" label="地区" width="100">
+            <template #default="{ row }">
+              <el-tag size="small" class="region-tag">{{ row.region }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="source_type" label="类型" width="100">
+            <template #default="{ row }">
+              <el-tag :type="getTypeTag(row.source_type)" size="small" class="type-tag">
+                {{ getTypeLabel(row.source_type) }}
+              </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="source" label="来源" width="150" show-overflow-tooltip />
+          <el-table-column prop="created_at" label="时间" width="180">
+            <template #default="{ row }">
+              {{ formatDate(row.created_at) }}
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="150" fixed="right">
+            <template #default="{ row }">
+              <el-button type="primary" size="small" @click="viewDetail(row)">查看</el-button>
+              <el-button type="danger" size="small" @click="deleteIntelligence(row)">删除</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+        
+        <!-- 分页 -->
+        <el-pagination
+          class="pagination"
+          v-model:current-page="pagination.page"
+          v-model:page-size="pagination.pageSize"
+          :total="pagination.total"
+          :page-sizes="[10, 20, 50, 100]"
+          layout="total, sizes, prev, pager, next"
+          @size-change="fetchIntelligence"
+          @current-change="fetchIntelligence"
+        />
+      </div>
       
       <!-- 图表视图 -->
       <div v-else class="chart-view">
-        <el-row :gutter="20">
+        <el-row :gutter="30">
           <el-col :span="12">
-            <div ref="typeChartRef" class="chart-container"></div>
+            <div class="chart-card">
+              <h3 class="chart-title">情报类型分布</h3>
+              <div ref="typeChartRef" class="chart-container"></div>
+            </div>
           </el-col>
           <el-col :span="12">
-            <div ref="regionChartRef" class="chart-container"></div>
+            <div class="chart-card">
+              <h3 class="chart-title">地区分布</h3>
+              <div ref="regionChartRef" class="chart-container"></div>
+            </div>
           </el-col>
         </el-row>
-        <el-row :gutter="20" class="trend-row">
+        <el-row :gutter="30" class="trend-row">
           <el-col :span="24">
-            <div ref="trendChartRef" class="chart-container"></div>
+            <div class="chart-card">
+              <h3 class="chart-title">情报趋势分析</h3>
+              <div ref="trendChartRef" class="chart-container"></div>
+            </div>
           </el-col>
         </el-row>
       </div>
-      
-      <!-- 分页 -->
-      <el-pagination
-        v-if="viewMode === 'list'"
-        class="pagination"
-        v-model:current-page="pagination.page"
-        v-model:page-size="pagination.pageSize"
-        :total="pagination.total"
-        :page-sizes="[10, 20, 50, 100]"
-        layout="total, sizes, prev, pager, next"
-        @size-change="fetchIntelligence"
-        @current-change="fetchIntelligence"
-      />
-    </el-card>
+    </div>
 
     <!-- AI分析报告 -->
-    <el-card class="report-card" v-if="reports.length > 0">
-      <template #header>
-        <div class="card-header">
-          <span>AI分析报告</span>
-          <el-button type="primary" size="small" @click="fetchReports">刷新</el-button>
-        </div>
-      </template>
-      <el-timeline>
+    <div class="report-section" v-if="reports.length > 0">
+      <div class="section-header">
+        <h2 class="section-title">AI分析报告</h2>
+        <el-button type="primary" size="small" @click="fetchReports">刷新</el-button>
+      </div>
+      
+      <el-timeline class="report-timeline">
         <el-timeline-item
           v-for="report in reports"
           :key="report.id"
           :type="'primary'"
           :timestamp="formatDate(report.created_at)"
         >
-          <el-card shadow="hover">
+          <div class="report-card">
             <div class="report-header">
               <h4>{{ report.region }} - 市场趋势分析</h4>
               <el-tag size="small" type="info">{{ report.ai_model }}</el-tag>
@@ -164,10 +169,10 @@
             <div class="report-actions">
               <el-button type="primary" size="small" @click="viewReport(report)">查看详情</el-button>
             </div>
-          </el-card>
+          </div>
         </el-timeline-item>
       </el-timeline>
-    </el-card>
+    </div>
 
     <!-- 新增情报对话框 -->
     <el-dialog v-model="showAddDialog" title="新增市场情报" width="600px">
@@ -257,22 +262,22 @@
         <h3>{{ currentReport.region }} - 市场趋势分析报告</h3>
         <el-divider />
         
-        <div class="report-section">
+        <div class="report-section-content">
           <h4>趋势分析</h4>
           <p>{{ currentReport.trend_analysis }}</p>
         </div>
         
-        <div class="report-section">
+        <div class="report-section-content">
           <h4>行动建议</h4>
           <p>{{ currentReport.action_recommendations }}</p>
         </div>
         
-        <div class="report-section">
+        <div class="report-section-content">
           <h4>风险评估</h4>
           <p>{{ currentReport.risk_assessment }}</p>
         </div>
         
-        <div class="report-section">
+        <div class="report-section-content">
           <h4>机会识别</h4>
           <p>{{ currentReport.opportunities }}</p>
         </div>
@@ -544,10 +549,7 @@ const formatDate = (date: string) => {
   return new Date(date).toLocaleString('zh-CN')
 }
 
-// 返回
-const goBack = () => {
-  router.push('/')
-}
+
 
 // 初始化图表
 const initCharts = () => {
@@ -563,12 +565,35 @@ const initCharts = () => {
         { value: intelligenceList.value.filter(i => i.source_type === 'competitor').length, name: '竞品动态' }
       ]
       typeChart.setOption({
-        title: { text: '情报类型分布', left: 'center' },
-        tooltip: { trigger: 'item' },
+        backgroundColor: 'transparent',
+        tooltip: { 
+          trigger: 'item',
+          textStyle: { color: '#fff' }
+        },
         series: [{
           type: 'pie',
-          radius: '50%',
-          data: typeData
+          radius: '60%',
+          data: typeData,
+          itemStyle: {
+            borderRadius: 4,
+            borderColor: 'var(--bg-tertiary)',
+            borderWidth: 2
+          },
+          label: {
+            color: 'var(--text-light)'
+          },
+          labelLine: {
+            lineStyle: {
+              color: 'var(--text-secondary)'
+            }
+          },
+          emphasis: {
+            itemStyle: {
+              shadowBlur: 10,
+              shadowOffsetX: 0,
+              shadowColor: 'rgba(255, 215, 0, 0.5)'
+            }
+          }
         }]
       })
     }
@@ -581,13 +606,38 @@ const initCharts = () => {
         value: intelligenceList.value.filter(i => i.region === r).length
       }))
       regionChart.setOption({
-        title: { text: '地区分布', left: 'center' },
-        tooltip: { trigger: 'axis' },
-        xAxis: { type: 'category', data: regionData.map(d => d.name) },
-        yAxis: { type: 'value' },
+        backgroundColor: 'transparent',
+        tooltip: { 
+          trigger: 'axis',
+          textStyle: { color: '#fff' }
+        },
+        xAxis: { 
+          type: 'category', 
+          data: regionData.map(d => d.name),
+          axisLine: { lineStyle: { color: 'var(--text-secondary)' } },
+          axisLabel: { color: 'var(--text-light)' }
+        },
+        yAxis: { 
+          type: 'value',
+          axisLine: { lineStyle: { color: 'var(--text-secondary)' } },
+          axisLabel: { color: 'var(--text-light)' },
+          splitLine: { lineStyle: { color: 'rgba(255, 255, 255, 0.1)' } }
+        },
         series: [{
           type: 'bar',
-          data: regionData.map(d => d.value)
+          data: regionData.map(d => d.value),
+          itemStyle: {
+            color: 'var(--accent-yellow)',
+            borderRadius: [4, 4, 0, 0]
+          },
+          emphasis: {
+            itemStyle: {
+              color: '#ffed4e',
+              shadowBlur: 10,
+              shadowOffsetX: 0,
+              shadowColor: 'rgba(255, 215, 0, 0.5)'
+            }
+          }
         }]
       })
     }
@@ -602,15 +652,50 @@ const initCharts = () => {
         dateMap.set(date, (dateMap.get(date) || 0) + 1)
       })
       const dates = Array.from(dateMap.keys()).sort()
+      const values = dates.map(d => dateMap.get(d))
+      
       trendChart.setOption({
-        title: { text: '情报趋势', left: 'center' },
-        tooltip: { trigger: 'axis' },
-        xAxis: { type: 'category', data: dates },
-        yAxis: { type: 'value' },
+        backgroundColor: 'transparent',
+        tooltip: { 
+          trigger: 'axis',
+          textStyle: { color: '#fff' }
+        },
+        xAxis: { 
+          type: 'category', 
+          data: dates,
+          axisLine: { lineStyle: { color: 'var(--text-secondary)' } },
+          axisLabel: { color: 'var(--text-light)' }
+        },
+        yAxis: { 
+          type: 'value',
+          axisLine: { lineStyle: { color: 'var(--text-secondary)' } },
+          axisLabel: { color: 'var(--text-light)' },
+          splitLine: { lineStyle: { color: 'rgba(255, 255, 255, 0.1)' } }
+        },
         series: [{
           type: 'line',
-          data: dates.map(d => dateMap.get(d)),
-          smooth: true
+          data: values,
+          smooth: true,
+          lineStyle: {
+            color: 'var(--accent-yellow)',
+            width: 2
+          },
+          symbol: 'circle',
+          symbolSize: 8,
+          itemStyle: {
+            color: 'var(--accent-yellow)',
+            borderColor: 'var(--bg-tertiary)',
+            borderWidth: 2
+          },
+          emphasis: {
+            symbolSize: 12,
+            itemStyle: {
+              color: '#ffed4e',
+              shadowBlur: 10,
+              shadowOffsetX: 0,
+              shadowColor: 'rgba(255, 215, 0, 0.8)'
+            }
+          }
         }]
       })
     }
@@ -640,28 +725,47 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .market-container {
-  padding: 20px;
+  padding: 0;
+}
+
+.page-title {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-xl);
+  padding: 0;
 }
 
 .stats-row {
-  margin: 20px 0;
+  margin-bottom: var(--spacing-xl);
 }
 
-.stat-item {
+.stat-card {
+  background-color: var(--bg-card);
+  border-radius: var(--border-radius-md);
+  padding: var(--spacing-lg);
+  box-shadow: var(--shadow-md);
+  transition: all var(--transition-normal);
   display: flex;
   align-items: center;
-  padding: 10px;
+  gap: var(--spacing-lg);
+  
+  &:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+  }
 }
 
 .stat-icon {
-  width: 50px;
-  height: 50px;
-  border-radius: 8px;
+  width: 60px;
+  height: 60px;
+  border-radius: var(--border-radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
-  margin-right: 15px;
+  background-color: rgba(255, 215, 0, 0.1);
+  color: var(--accent-yellow);
+  font-size: 24px;
 }
 
 .stat-info {
@@ -669,111 +773,298 @@ onMounted(() => {
 }
 
 .stat-value {
-  font-size: 24px;
-  font-weight: bold;
-  color: #303133;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--accent-yellow);
+  margin-bottom: var(--spacing-xs);
 }
 
 .stat-label {
   font-size: 14px;
-  color: #909399;
-  margin-top: 5px;
+  color: var(--text-light);
 }
 
-.filter-card {
-  margin-bottom: 20px;
+.filter-section {
+  background-color: var(--bg-secondary);
+  border-radius: var(--border-radius-md);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-xl);
+  box-shadow: var(--shadow-sm);
+  
+  .filter-form {
+    margin-bottom: var(--spacing-lg);
+  }
   
   .action-buttons {
-    margin-top: 15px;
-    padding-top: 15px;
-    border-top: 1px solid #ebeef5;
+    display: flex;
+    gap: var(--spacing-md);
+    padding-top: var(--spacing-md);
+    border-top: 1px solid var(--border-light);
   }
 }
 
-.list-card {
-  margin-bottom: 20px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.list-section {
+  margin-bottom: var(--spacing-xl);
+  
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-lg);
+  }
+  
+  .section-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+  }
+  
+  .view-mode-toggle {
+    .el-radio-button__orig-radio:checked + .el-radio-button__inner {
+      background-color: var(--accent-yellow);
+      border-color: var(--accent-yellow);
+      color: var(--text-primary);
+    }
+  }
+  
+  .list-view {
+    background-color: var(--bg-primary);
+    border-radius: var(--border-radius-md);
+    padding: var(--spacing-lg);
+    box-shadow: var(--shadow-sm);
+    
+    .intelligence-table {
+      width: 100%;
+      margin-bottom: var(--spacing-lg);
+      
+      .el-table__header-wrapper th {
+        background-color: var(--bg-secondary);
+        color: var(--text-primary);
+        font-weight: 600;
+      }
+      
+      .el-table__body-wrapper tr:hover > td {
+        background-color: rgba(255, 215, 0, 0.05);
+      }
+    }
+  }
 }
 
 .pagination {
-  margin-top: 20px;
+  margin-top: var(--spacing-lg);
+  display: flex;
   justify-content: flex-end;
+  
+  .el-pagination__sizes .el-input__wrapper {
+    border-color: var(--border-light);
+  }
+  
+  .el-pagination__button:hover {
+    color: var(--accent-yellow);
+  }
+  
+  .el-pager li:hover {
+    color: var(--accent-yellow);
+  }
+  
+  .el-pager li.active {
+    background-color: var(--accent-yellow);
+    color: var(--text-primary);
+  }
 }
 
 .chart-view {
+  .chart-card {
+    background-color: var(--bg-tertiary);
+    border-radius: var(--border-radius-md);
+    padding: var(--spacing-lg);
+    box-shadow: var(--shadow-md);
+    margin-bottom: var(--spacing-lg);
+  }
+  
+  .chart-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-light);
+    margin-bottom: var(--spacing-md);
+    text-align: center;
+  }
+  
   .chart-container {
-    height: 300px;
-    margin-bottom: 20px;
+    height: 320px;
   }
   
   .trend-row {
-    margin-top: 20px;
+    margin-top: var(--spacing-lg);
     
     .chart-container {
-      height: 350px;
+      height: 380px;
+    }
+  }
+}
+
+.report-section {
+  margin-bottom: var(--spacing-xl);
+  
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-lg);
+  }
+  
+  .section-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+  }
+  
+  .report-timeline {
+    .el-timeline-item {
+      padding-bottom: var(--spacing-xl);
+      
+      .el-timeline-item__node {
+        background-color: var(--accent-yellow);
+        border: none;
+      }
     }
   }
 }
 
 .report-card {
+  background-color: var(--bg-card);
+  border-radius: var(--border-radius-md);
+  padding: var(--spacing-lg);
+  box-shadow: var(--shadow-md);
+  transition: all var(--transition-normal);
+  
+  &:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+  }
+  
   .report-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
+    margin-bottom: var(--spacing-md);
     
     h4 {
       margin: 0;
+      color: var(--text-light);
+      font-weight: 600;
     }
   }
   
   .report-content {
-    color: #606266;
+    color: var(--text-light);
     font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: var(--spacing-md);
     
     p {
-      margin: 5px 0;
+      margin: var(--spacing-xs) 0;
     }
   }
   
   .report-actions {
-    margin-top: 10px;
+    display: flex;
+    justify-content: flex-end;
   }
 }
 
 .report-detail {
   h3 {
     margin-top: 0;
+    color: var(--text-primary);
+    font-weight: 600;
   }
   
-  .report-section {
-    margin-bottom: 20px;
+  .report-section-content {
+    margin-bottom: var(--spacing-xl);
     
     h4 {
-      color: #409EFF;
-      margin-bottom: 10px;
+      color: var(--accent-yellow);
+      margin-bottom: var(--spacing-md);
+      font-weight: 600;
     }
     
     p {
       line-height: 1.8;
-      color: #606266;
+      color: var(--text-secondary);
+      margin: 0;
     }
   }
   
   .report-meta {
-    background: #f5f7fa;
-    padding: 15px;
-    border-radius: 4px;
-    margin-top: 20px;
+    background-color: var(--bg-secondary);
+    padding: var(--spacing-lg);
+    border-radius: var(--border-radius-md);
+    margin-top: var(--spacing-xl);
     
     p {
-      margin: 5px 0;
-      color: #909399;
+      margin: var(--spacing-xs) 0;
+      color: var(--text-secondary);
+    }
+  }
+}
+
+// 响应式设计
+@media (max-width: 768px) {
+  .stats-row {
+    .el-col {
+      width: 100% !important;
+      margin-bottom: var(--spacing-lg);
+    }
+  }
+  
+  .chart-view {
+    .el-col {
+      width: 100% !important;
+      margin-bottom: var(--spacing-lg);
+    }
+  }
+  
+  .filter-section {
+    .filter-form {
+      .el-form-item {
+        margin-bottom: var(--spacing-md);
+      }
+    }
+    
+    .action-buttons {
+      flex-direction: column;
+    }
+  }
+}
+
+// 4K分辨率优化
+@media (min-width: 3840px) {
+  .page-title {
+    font-size: 36px;
+  }
+  
+  .stat-card {
+    padding: var(--spacing-xl);
+    
+    .stat-value {
+      font-size: 36px;
+    }
+    
+    .stat-label {
+      font-size: 16px;
+    }
+  }
+  
+  .chart-container {
+    height: 400px !important;
+  }
+  
+  .trend-row {
+    .chart-container {
+      height: 480px !important;
     }
   }
 }

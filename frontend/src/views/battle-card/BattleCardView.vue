@@ -373,6 +373,9 @@ onUnmounted(() => {
 
 <style scoped lang="scss">
 .battle-card-view {
+  background-color: #ffffff;
+  padding: 20px;
+  
   .mt-20 {
     margin-top: 20px;
   }
@@ -381,23 +384,39 @@ onUnmounted(() => {
     margin-top: 10px;
   }
   
+  :deep(.el-card) {
+    background-color: #ffffff;
+    border: 1px solid #e0e0e0;
+    
+    :deep(.el-card__body) {
+      background-color: #ffffff;
+    }
+    
+    :deep(.el-card__header) {
+      background-color: #ffffff;
+      color: #000000;
+      border-bottom: 1px solid #e0e0e0;
+    }
+  }
+  
   .card-item {
     padding: 12px;
     cursor: pointer;
-    border-bottom: 1px solid #ebeef5;
+    border-bottom: 1px solid #e0e0e0;
+    background-color: #ffffff;
     
     &:hover, &.active {
-      background-color: #f5f7fa;
+      background-color: #f8f9fa;
     }
     
     .card-title {
       font-weight: 500;
-      color: #303133;
+      color: #000000;
     }
     
     .card-meta {
       font-size: 12px;
-      color: #909399;
+      color: #666666;
       margin-top: 4px;
     }
   }
@@ -406,16 +425,21 @@ onUnmounted(() => {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    color: #000000;
   }
   
   .radar-chart {
     height: 350px;
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    padding: 16px;
   }
   
   .comparison-card {
     h5 {
       margin-bottom: 10px;
-      color: #606266;
+      color: #000000;
     }
     
     .tag-item {
@@ -426,15 +450,15 @@ onUnmounted(() => {
   
   .script-content {
     padding: 10px;
-    background-color: #f5f7fa;
+    background-color: #f8f9fa;
     border-radius: 4px;
     line-height: 1.6;
-    color: #606266;
+    color: #333333;
   }
   
   .suggestion-content {
     line-height: 1.8;
-    color: #606266;
+    color: #333333;
   }
 }
 </style>

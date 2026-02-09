@@ -23,8 +23,8 @@
         <el-card class="chart-card">
           <template #header>
             <div class="card-header">
-              <span>情感趋势分析</span>
-              <el-radio-group v-model="trendDays" size="small" @change="fetchSentimentTrend">
+              <span>AI分析趋势</span>
+              <el-radio-group v-model="trendDays" size="small" @change="fetchAIAnalysisTrend">
                 <el-radio-button :label="7">近7天</el-radio-button>
                 <el-radio-button :label="30">近30天</el-radio-button>
               </el-radio-group>
@@ -115,7 +115,7 @@ import { ElMessage } from 'element-plus'
 
 const statCards = ref([
   { key: 'intelligence', label: '市场情报', value: 0, icon: 'Document', color: '#409EFF' },
-  { key: 'sentiment', label: '舆情数据', value: 0, icon: 'ChatDotRound', color: '#67C23A' },
+  { key: 'aiAnalysis', label: 'AI分析数据', value: 0, icon: 'DataAnalysis', color: '#67C23A' },
   { key: 'competitors', label: '监控竞品', value: 0, icon: 'Aim', color: '#E6A23C' },
   { key: 'battleCards', label: 'Battle Cards', value: 0, icon: 'DocumentChecked', color: '#F56C6C' },
   { key: 'pendingChanges', label: '待处理变更', value: 0, icon: 'Bell', color: '#909399' }
@@ -149,8 +149,8 @@ const fetchOverview = async () => {
   }
 }
 
-// 获取情感趋势
-const fetchSentimentTrend = async () => {
+// 获取AI分析趋势
+const fetchAIAnalysisTrend = async () => {
   try {
     const res: any = await dashboardApi.getSentimentTrend(trendDays.value)
     const trend = res.trend || []
@@ -161,19 +161,23 @@ const fetchSentimentTrend = async () => {
     
     if (sentimentChart) {
       sentimentChart.setOption({
+        backgroundColor: '#ffffff',
+        textStyle: { color: '#333333' },
         tooltip: { trigger: 'axis' },
-        legend: { data: ['情感得分', '数据量'] },
+        legend: { data: ['分析得分', '数据量'] },
         xAxis: { type: 'category', data: dates },
         yAxis: [
-          { type: 'value', name: '情感得分', min: -1, max: 1 },
+          { type: 'value', name: '分析得分', min: -1, max: 1 },
           { type: 'value', name: '数据量' }
         ],
         series: [
           {
-            name: '情感得分',
+            name: '分析得分',
             type: 'line',
             data: scores,
             smooth: true,
+            lineStyle: { color: '#409EFF' },
+            itemStyle: { color: '#409EFF' },
             areaStyle: {
               color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
                 { offset: 0, color: 'rgba(64, 158, 255, 0.3)' },
@@ -192,7 +196,7 @@ const fetchSentimentTrend = async () => {
       })
     }
   } catch (error) {
-    console.error('获取情感趋势失败', error)
+    console.error('获取AI分析趋势失败', error)
   }
 }
 
@@ -209,6 +213,8 @@ const fetchRegionDistribution = async () => {
     
     if (regionChart) {
       regionChart.setOption({
+        backgroundColor: '#ffffff',
+        textStyle: { color: '#333333' },
         tooltip: { trigger: 'item' },
         series: [{
           type: 'pie',
@@ -219,7 +225,8 @@ const fetchRegionDistribution = async () => {
             borderColor: '#fff',
             borderWidth: 2
           },
-          label: { show: true, formatter: '{b}: {c}' },
+          label: { show: true, formatter: '{b}: {c}', color: '#333333' },
+          color: ['#409EFF', '#67C23A', '#E6A23C', '#F56C6C', '#909399', '#667EEA'],
           data
         }]
       })
@@ -266,7 +273,7 @@ const handleResize = () => {
 onMounted(() => {
   initCharts()
   fetchOverview()
-  fetchSentimentTrend()
+  fetchAIAnalysisTrend()
   fetchRegionDistribution()
   fetchAlerts()
   window.addEventListener('resize', handleResize)
@@ -281,6 +288,9 @@ onUnmounted(() => {
 
 <style scoped lang="scss">
 .dashboard {
+  background-color: #ffffff;
+  padding: 20px;
+  
   .stat-row {
     margin-bottom: 20px;
     
@@ -289,6 +299,7 @@ onUnmounted(() => {
         display: flex;
         align-items: center;
         padding: 16px;
+        background-color: #ffffff;
       }
       
       .stat-icon {
@@ -305,12 +316,12 @@ onUnmounted(() => {
         .stat-value {
           font-size: 24px;
           font-weight: 600;
-          color: #303133;
+          color: #000000;
         }
         
         .stat-label {
           font-size: 12px;
-          color: #909399;
+          color: #666666;
           margin-top: 4px;
         }
       }
@@ -321,10 +332,15 @@ onUnmounted(() => {
     margin-bottom: 20px;
     
     .chart-card {
+      :deep(.el-card__body) {
+        background-color: #ffffff;
+      }
+      
       .card-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
+        color: #000000;
       }
       
       .chart-container {
@@ -338,6 +354,7 @@ onUnmounted(() => {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      color: #000000;
       
       span {
         display: flex;
@@ -347,7 +364,7 @@ onUnmounted(() => {
     }
     
     .alert-desc {
-      color: #606266;
+      color: #333333;
       font-size: 13px;
       margin-top: 4px;
     }

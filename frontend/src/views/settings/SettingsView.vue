@@ -209,8 +209,44 @@ const exportData = () => {
 
 <style scoped lang="scss">
 .settings-view {
+  background-color: #ffffff;
+  padding: 20px;
+  
   .mt-20 {
     margin-top: 20px;
+  }
+  
+  :deep(.el-card) {
+    background-color: #ffffff;
+    border: 1px solid #e0e0e0;
+    
+    :deep(.el-card__body) {
+      background-color: #ffffff;
+    }
+    
+    :deep(.el-card__header) {
+      background-color: #ffffff;
+      color: #000000;
+      border-bottom: 1px solid #e0e0e0;
+    }
+  }
+  
+  :deep(.el-form-item__label) {
+    color: #000000;
+  }
+  
+  :deep(.el-checkbox__label) {
+    color: #000000;
+  }
+  
+  :deep(.el-descriptions__cell) {
+    color: #000000;
+    border-color: #e0e0e0;
+  }
+  
+  :deep(.el-descriptions__label) {
+    color: #000000;
+    font-weight: 600;
   }
   
   .system-actions {

@@ -343,6 +343,7 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .admin-container {
+  background-color: #ffffff;
   padding: 20px;
 }
 
@@ -354,6 +355,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   padding: 10px;
+  background-color: #ffffff;
 }
 
 .stat-icon {
@@ -363,7 +365,6 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
   margin-right: 15px;
 }
 
@@ -374,12 +375,12 @@ onMounted(() => {
 .stat-value {
   font-size: 24px;
   font-weight: bold;
-  color: #303133;
+  color: #000000;
 }
 
 .stat-label {
   font-size: 14px;
-  color: #909399;
+  color: #666666;
   margin-top: 5px;
 }
 
@@ -387,10 +388,26 @@ onMounted(() => {
   margin-top: 20px;
 }
 
+:deep(.el-card) {
+  background-color: #ffffff;
+  border: 1px solid #e0e0e0;
+  
+  :deep(.el-card__body) {
+    background-color: #ffffff;
+  }
+  
+  :deep(.el-card__header) {
+    background-color: #ffffff;
+    color: #000000;
+    border-bottom: 1px solid #e0e0e0;
+  }
+}
+
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  color: #000000;
 }
 
 .status-list {
@@ -399,7 +416,8 @@ onMounted(() => {
     justify-content: space-between;
     align-items: center;
     padding: 12px 0;
-    border-bottom: 1px solid #ebeef5;
+    border-bottom: 1px solid #e0e0e0;
+    color: #000000;
     
     &:last-child {
       border-bottom: none;

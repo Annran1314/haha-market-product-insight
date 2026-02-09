@@ -1,6 +1,6 @@
 <template>
   <div class="product-analysis-container">
-    <el-page-header title="产品分析" @back="goBack" />
+    <h1 class="page-title">产品分析</h1>
 
     <!-- 统计卡片 -->
     <el-row :gutter="20" class="stats-row">
@@ -60,35 +60,35 @@
 
             <!-- 对比结果 -->
             <div v-if="comparisonResult" class="comparison-result">
-              <el-row :gutter="20">
+              <el-row :gutter="30">
                 <el-col :span="12">
-                  <el-card>
+                  <el-card class="product-card-own">
                     <template #header>
                       <div class="product-header">
-                        <span class="product-name">HAHA {{ comparisonResult.haha_product_name }}</span>
-                        <el-tag type="success">我方产品</el-tag>
+                        <span class="product-name own-brand-color">HAHA {{ comparisonResult.haha_product_name }}</span>
+                        <el-tag style="background-color: var(--accent-yellow); color: var(--text-primary); border: none;">我方产品</el-tag>
                       </div>
                     </template>
                     <div class="product-specs">
                       <div v-for="(spec, key) in comparisonResult.comparison_data.specs" :key="key" class="spec-row">
                         <span class="spec-label">{{ key }}:</span>
-                        <span class="spec-value">{{ spec.haha }}</span>
+                        <span class="spec-value own-brand-color">{{ spec.haha }}</span>
                       </div>
                     </div>
                   </el-card>
                 </el-col>
                 <el-col :span="12">
-                  <el-card>
+                  <el-card class="product-card-competitor">
                     <template #header>
                       <div class="product-header">
-                        <span class="product-name">{{ comparisonResult.competitor_product_name }}</span>
-                        <el-tag type="danger">竞品</el-tag>
+                        <span class="product-name competitor-color">{{ comparisonResult.competitor_product_name }}</span>
+                        <el-tag style="background-color: var(--competitor-color); color: var(--text-light); border: none;">竞品</el-tag>
                       </div>
                     </template>
                     <div class="product-specs">
                       <div v-for="(spec, key) in comparisonResult.comparison_data.specs" :key="key" class="spec-row">
                         <span class="spec-label">{{ key }}:</span>
-                        <span class="spec-value">{{ spec.competitor }}</span>
+                        <span class="spec-value competitor-color">{{ spec.competitor }}</span>
                       </div>
                     </div>
                   </el-card>
@@ -96,7 +96,7 @@
               </el-row>
 
               <!-- 优劣势分析 -->
-              <el-row :gutter="20" class="analysis-row">
+              <el-row :gutter="30" class="analysis-row">
                 <el-col :span="12">
                   <el-card class="advantage-card">
                     <template #header>HAHA优势</template>
@@ -565,12 +565,21 @@ const initRadarChart = () => {
       }
       
       radarChart.setOption({
-        tooltip: { trigger: 'item' },
+        backgroundColor: 'transparent',
+        tooltip: { 
+          trigger: 'item',
+          textStyle: { color: '#fff' }
+        },
         legend: {
-          data: ['HAHA', comparisonResult.value.competitor_product_name]
+          data: ['HAHA', comparisonResult.value.competitor_product_name],
+          textStyle: { color: 'var(--text-light)' }
         },
         radar: {
-          indicator: radarData.indicators
+          indicator: radarData.indicators,
+          axisName: { color: 'var(--text-light)' },
+          splitArea: { areaStyle: { color: ['rgba(255, 255, 255, 0.05)', 'rgba(255, 255, 255, 0.1)'] } },
+          axisLine: { lineStyle: { color: 'var(--text-secondary)' } },
+          splitLine: { lineStyle: { color: 'var(--text-secondary)' } }
         },
         series: [{
           type: 'radar',
@@ -578,14 +587,16 @@ const initRadarChart = () => {
             {
               value: radarData.haha_values,
               name: 'HAHA',
-              areaStyle: { color: 'rgba(64, 158, 255, 0.3)' },
-              lineStyle: { color: '#409EFF' }
+              areaStyle: { color: 'rgba(255, 215, 0, 0.3)' },
+              lineStyle: { color: 'var(--accent-yellow)', width: 2 },
+              itemStyle: { color: 'var(--accent-yellow)', borderColor: 'var(--bg-tertiary)', borderWidth: 2 }
             },
             {
               value: radarData.competitor_values,
               name: comparisonResult.value.competitor_product_name,
-              areaStyle: { color: 'rgba(245, 108, 108, 0.3)' },
-              lineStyle: { color: '#F56C6C' }
+              areaStyle: { color: 'rgba(33, 37, 41, 0.3)' },
+              lineStyle: { color: 'var(--competitor-color)', width: 2 },
+              itemStyle: { color: 'var(--competitor-color)', borderColor: 'var(--bg-tertiary)', borderWidth: 2 }
             }
           ]
         }]
@@ -614,17 +625,27 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .product-analysis-container {
+  background-color: #ffffff;
   padding: 20px;
 }
 
+.page-title {
+  font-size: 28px;
+  font-weight: 600;
+  color: #000000;
+  margin-bottom: var(--spacing-xl);
+  padding: 0;
+}
+
 .stats-row {
-  margin: 20px 0;
+  margin-bottom: var(--spacing-xl);
 }
 
 .stat-item {
   display: flex;
   align-items: center;
   padding: 10px;
+  background-color: #ffffff;
 }
 
 .stat-icon {
@@ -634,7 +655,6 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
   margin-right: 15px;
 }
 
@@ -645,17 +665,25 @@ onMounted(() => {
 .stat-value {
   font-size: 24px;
   font-weight: bold;
-  color: #303133;
+  color: #000000;
 }
 
 .stat-label {
   font-size: 14px;
-  color: #909399;
+  color: #666666;
   margin-top: 5px;
 }
 
 .main-card {
-  margin-top: 20px;
+  margin-top: var(--spacing-lg);
+  background-color: #ffffff;
+  border-radius: var(--border-radius-md);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid #e0e0e0;
+  
+  :deep(.el-card__body) {
+    background-color: #ffffff;
+  }
 }
 
 .comparison-section {
@@ -663,18 +691,22 @@ onMounted(() => {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 20px;
+    margin-bottom: var(--spacing-lg);
 
     h3 {
       margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      color: #000000;
     }
   }
 
   .comparison-form {
-    background: #f5f7fa;
-    padding: 20px;
-    border-radius: 4px;
-    margin-bottom: 20px;
+    background: #f8f9fa;
+    padding: var(--spacing-lg);
+    border-radius: var(--border-radius-md);
+    margin-bottom: var(--spacing-lg);
+    box-shadow: var(--shadow-sm);
   }
 
   .comparison-result {
@@ -684,42 +716,65 @@ onMounted(() => {
       align-items: center;
 
       .product-name {
-        font-weight: bold;
+        font-weight: 600;
         font-size: 16px;
+        color: #000000;
+      }
+    }
+
+    .product-card-own {
+      border-left: 4px solid var(--accent-yellow);
+      :deep(.el-card__body) {
+        background-color: #ffffff;
+      }
+    }
+
+    .product-card-competitor {
+      border-left: 4px solid var(--competitor-color);
+      :deep(.el-card__body) {
+        background-color: #ffffff;
       }
     }
 
     .product-specs {
       .spec-row {
         display: flex;
-        padding: 8px 0;
-        border-bottom: 1px solid #ebeef5;
+        padding: var(--spacing-sm) 0;
+        border-bottom: 1px solid #e0e0e0;
 
         &:last-child {
           border-bottom: none;
         }
 
         .spec-label {
-          width: 100px;
-          color: #909399;
+          width: 120px;
+          color: #666666;
+          font-weight: 500;
         }
 
         .spec-value {
           flex: 1;
-          color: #303133;
+          color: #000000;
           font-weight: 500;
         }
       }
     }
 
     .analysis-row {
-      margin-top: 20px;
+      margin-top: var(--spacing-lg);
     }
 
     .advantage-card {
+      background-color: rgba(255, 215, 0, 0.05);
+      border: 1px solid rgba(255, 215, 0, 0.2);
+      :deep(.el-card__body) {
+        background-color: #ffffff;
+      }
+      
       :deep(.el-card__header) {
-        background: #f0f9eb;
-        color: #67c23a;
+        background: rgba(255, 215, 0, 0.1);
+        color: var(--accent-yellow);
+        border-bottom: 1px solid rgba(255, 215, 0, 0.2);
       }
 
       .advantage-list {
@@ -728,20 +783,27 @@ onMounted(() => {
         margin: 0;
 
         li {
-          padding: 8px 0;
-          color: #67c23a;
+          padding: var(--spacing-sm) 0;
+          color: var(--accent-yellow);
 
           .el-icon {
-            margin-right: 8px;
+            margin-right: var(--spacing-sm);
           }
         }
       }
     }
 
     .disadvantage-card {
+      background-color: rgba(33, 37, 41, 0.05);
+      border: 1px solid rgba(33, 37, 41, 0.2);
+      :deep(.el-card__body) {
+        background-color: #ffffff;
+      }
+      
       :deep(.el-card__header) {
-        background: #fef0f0;
-        color: #f56c6c;
+        background: rgba(33, 37, 41, 0.1);
+        color: var(--competitor-color);
+        border-bottom: 1px solid rgba(33, 37, 41, 0.2);
       }
 
       .disadvantage-list {
@@ -750,18 +812,35 @@ onMounted(() => {
         margin: 0;
 
         li {
-          padding: 8px 0;
-          color: #f56c6c;
+          padding: var(--spacing-sm) 0;
+          color: var(--competitor-color);
 
           .el-icon {
-            margin-right: 8px;
+            margin-right: var(--spacing-sm);
           }
         }
       }
     }
 
     .chart-card {
-      margin-top: 20px;
+      margin-top: var(--spacing-lg);
+      background-color: #ffffff;
+      border-radius: var(--border-radius-md);
+      padding: var(--spacing-lg);
+      box-shadow: var(--shadow-md);
+      border: 1px solid #e0e0e0;
+
+      :deep(.el-card__header) {
+        background-color: #ffffff;
+        color: #000000;
+        border-bottom: 1px solid #e0e0e0;
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      :deep(.el-card__body) {
+        background-color: #ffffff;
+      }
 
       .radar-chart {
         height: 400px;
@@ -775,61 +854,74 @@ onMounted(() => {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 20px;
+    margin-bottom: var(--spacing-lg);
 
     h3 {
       margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: #000000;
     }
   }
 
   .script-title {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--spacing-md);
 
     .competitor-name {
-      font-weight: bold;
+      font-weight: 600;
+      color: var(--competitor-color);
     }
 
     .script-topic {
-      color: #606266;
+      color: #666666;
     }
   }
 
   .script-content {
-    padding: 10px;
+    padding: var(--spacing-md);
 
     .script-section {
-      margin-bottom: 20px;
+      margin-bottom: var(--spacing-lg);
 
       h4 {
-        margin-bottom: 10px;
-        color: #409EFF;
+        margin-bottom: var(--spacing-md);
+        color: var(--accent-yellow);
+        font-weight: 600;
       }
     }
 
     .response-strategies {
       .strategy-item {
-        margin-bottom: 15px;
+        margin-bottom: var(--spacing-lg);
+        background-color: #f8f9fa;
+        border-radius: var(--border-radius-md);
+        padding: var(--spacing-md);
+        box-shadow: var(--shadow-sm);
 
         .strategy-header {
           display: flex;
           align-items: center;
-          gap: 10px;
-          margin-bottom: 10px;
+          gap: var(--spacing-md);
+          margin-bottom: var(--spacing-md);
 
           .strategy-scenario {
-            color: #606266;
+            color: #666666;
+            font-weight: 500;
           }
         }
 
         .strategy-content {
-          background: #f5f7fa;
-          padding: 10px;
-          border-radius: 4px;
+          background: #ffffff;
+          padding: var(--spacing-md);
+          border-radius: var(--border-radius-sm);
+          border-left: 4px solid var(--accent-yellow);
+          box-shadow: var(--shadow-sm);
 
           p {
-            margin: 5px 0;
+            margin: var(--spacing-xs) 0;
+            color: #333333;
           }
         }
       }
@@ -838,12 +930,75 @@ onMounted(() => {
 }
 
 .strategy-form-item {
-  margin-bottom: 10px;
+  margin-bottom: var(--spacing-md);
 
   .strategy-form-row {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--spacing-md);
+  }
+}
+
+// 数据对比样式
+.data-comparison {
+  margin-top: var(--spacing-xl);
+  background-color: #f8f9fa;
+  border-radius: var(--border-radius-md);
+  padding: var(--spacing-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.chart-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #000000;
+  margin-bottom: var(--spacing-md);
+  text-align: center;
+}
+
+.competitor-color {
+  color: var(--competitor-color);
+}
+
+.own-brand-color {
+  color: var(--accent-yellow);
+}
+
+// 响应式设计
+@media (max-width: 768px) {
+  .stats-row {
+    .el-col {
+      width: 100% !important;
+      margin-bottom: var(--spacing-lg);
+    }
+  }
+  
+  .comparison-result {
+    .analysis-row {
+      .el-col {
+        width: 100% !important;
+        margin-bottom: var(--spacing-lg);
+      }
+    }
+  }
+}
+
+// 4K分辨率优化
+@media (min-width: 3840px) {
+  .page-title {
+    font-size: 36px;
+  }
+  
+  .stat-value {
+    font-size: 32px;
+  }
+  
+  .stat-label {
+    font-size: 16px;
+  }
+  
+  .radar-chart {
+    height: 500px !important;
   }
 }
 </style>

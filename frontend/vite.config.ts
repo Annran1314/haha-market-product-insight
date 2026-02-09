@@ -14,10 +14,11 @@ export default defineConfig({
     port: 3000,
     proxy: {
       '/api': {
-        target: 'http://localhost:8001',
+        target: 'http://localhost:8000',
         changeOrigin: true,
       },
     },
+    allowedHosts: ['radia-unrepeatable-ted.ngrok-free.dev', 'localhost', '127.0.0.1']
   },
   build: {
     outDir: 'dist',

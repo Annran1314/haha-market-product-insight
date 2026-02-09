@@ -1,10 +1,10 @@
 <template>
   <div class="sentiment-container">
-    <el-page-header title="舆情分析" @back="goBack" />
+    <h1 class="page-title">舆情分析</h1>
 
     <!-- 统计卡片 -->
     <el-row :gutter="20" class="stats-row">
-      <el-col :span="6" v-for="stat in sentimentStats" :key="stat.label">
+      <el-col :span="6" v-for="stat in analysisStats" :key="stat.label">
         <el-card shadow="hover">
           <div class="stat-item">
             <div class="stat-icon" :style="{ backgroundColor: stat.color }">
@@ -55,7 +55,7 @@
         <el-button type="success" @click="showAddDialog = true">
           <el-icon>
             <Plus />
-          </el-icon>新增舆情
+          </el-icon>新增数据
         </el-button>
         <el-button type="warning" @click="showUploadDialog = true">
           <el-icon>
@@ -65,7 +65,7 @@
         <el-button type="primary" @click="showAnalyzeDialog = true" :disabled="selectedData.length === 0">
           <el-icon>
             <DataAnalysis />
-          </el-icon>情感分析 ({{ selectedData.length }})
+          </el-icon>AI分析 ({{ selectedData.length }})
         </el-button>
       </div>
     </el-card>
@@ -74,7 +74,7 @@
     <el-card class="list-card">
       <template #header>
         <div class="card-header">
-          <span>舆情数据列表</span>
+          <span>AI分析数据列表</span>
           <el-radio-group v-model="viewMode" size="small">
             <el-radio-button label="list">列表</el-radio-button>
             <el-radio-button label="dashboard">仪表盘</el-radio-button>
@@ -84,7 +84,7 @@
 
       <!-- 列表视图 -->
       <div v-if="viewMode === 'list'">
-        <el-table :data="sentimentDataList" v-loading="loading" @selection-change="handleSelectionChange">
+        <el-table :data="analysisDataList" v-loading="loading" @selection-change="handleSelectionChange">
           <el-table-column type="selection" width="55" />
           <el-table-column prop="id" label="ID" width="80" />
           <el-table-column prop="content" label="内容" min-width="300" show-overflow-tooltip />
@@ -169,11 +169,11 @@
       </div>
     </el-card>
 
-    <!-- 新增舆情对话框 -->
-    <el-dialog v-model="showAddDialog" title="新增舆情数据" width="600px">
+    <!-- 新增数据对话框 -->
+    <el-dialog v-model="showAddDialog" title="新增数据" width="600px">
       <el-form :model="addForm" label-width="100px" :rules="addRules" ref="addFormRef">
         <el-form-item label="内容" prop="content">
-          <el-input v-model="addForm.content" type="textarea" :rows="4" placeholder="请输入舆情内容" />
+          <el-input v-model="addForm.content" type="textarea" :rows="4" placeholder="请输入分析内容" />
         </el-form-item>
         <el-form-item label="平台" prop="platform">
           <el-select v-model="addForm.platform" placeholder="选择平台">
@@ -199,7 +199,7 @@
     </el-dialog>
 
     <!-- 批量导入对话框 -->
-    <el-dialog v-model="showUploadDialog" title="批量导入舆情数据" width="500px">
+    <el-dialog v-model="showUploadDialog" title="批量导入数据" width="500px">
       <el-form :model="uploadForm" label-width="100px">
         <el-form-item label="平台">
           <el-select v-model="uploadForm.platform" placeholder="选择数据来源平台">
@@ -234,8 +234,8 @@
       </template>
     </el-dialog>
 
-    <!-- 情感分析对话框 -->
-    <el-dialog v-model="showAnalyzeDialog" title="情感分析" width="600px">
+    <!-- AI分析对话框 -->
+    <el-dialog v-model="showAnalyzeDialog" title="AI分析" width="600px">
       <el-form :model="analyzeForm" label-width="100px">
         <el-form-item label="分析维度">
           <el-select v-model="analyzeForm.aspects" multiple placeholder="选择分析维度（可选）">
@@ -259,7 +259,7 @@
     </el-dialog>
 
     <!-- 详情对话框 -->
-    <el-dialog v-model="showDetailDialog" title="舆情详情" width="700px">
+    <el-dialog v-model="showDetailDialog" title="分析详情" width="700px">
       <div v-if="currentData" class="detail-content">
         <el-descriptions :column="2" border>
           <el-descriptions-item label="ID">{{ currentData.id }}</el-descriptions-item>
@@ -280,10 +280,10 @@
         </div>
 
         <div v-if="currentData.analysis" class="analysis-section">
-          <h4>情感分析结果</h4>
+          <h4>AI分析结果</h4>
           <el-descriptions :column="1" border>
-            <el-descriptions-item label="整体情感">
-              <el-tag :type="getSentimentType(currentData.analysis.overall_sentiment)">
+            <el-descriptions-item label="整体分析">
+              <el-tag :type="getAnalysisType(currentData.analysis.overall_sentiment)">
                 {{ currentData.analysis.overall_sentiment?.toFixed(2) }}
               </el-tag>
             </el-descriptions-item>
@@ -317,13 +317,13 @@ import {
   Plus,
   DataAnalysis
 } from '@element-plus/icons-vue'
-import { sentimentApi } from '@/api/sentiment'
+import { aiAnalysisApi } from '@/api/sentiment'
 
 const router = useRouter()
 
 // 统计数据
-const sentimentStats = ref([
-  { label: '舆情总数', value: 0, icon: 'ChatDotRound', color: '#409EFF' },
+const analysisStats = ref([
+  { label: '数据总数', value: 0, icon: 'ChatDotRound', color: '#409EFF' },
   { label: '已分析', value: 0, icon: 'DataAnalysis', color: '#67C23A' },
   { label: '海外平台', value: 0, icon: 'Platform', color: '#E6A23C' },
   { label: '国内平台', value: 0, icon: 'User', color: '#F56C6C' }
@@ -351,7 +351,7 @@ const analyzing = ref(false)
 const uploading = ref(false)
 
 // 数据列表
-const sentimentDataList = ref<any[]>([])
+const analysisDataList = ref<any[]>([])
 const selectedData = ref<any[]>([])
 
 // 仪表盘数据
@@ -415,7 +415,7 @@ let trendChart: echarts.ECharts | null = null
 // 获取平台列表
 const fetchPlatforms = async () => {
   try {
-    const res: any = await sentimentApi.getPlatforms()
+    const res: any = await aiAnalysisApi.getPlatforms()
     allPlatforms.value = [...res.overseas, ...res.domestic]
   } catch (error) {
     console.error('获取平台列表失败', error)
@@ -425,29 +425,29 @@ const fetchPlatforms = async () => {
 // 获取地区列表
 const fetchRegions = async () => {
   try {
-    const res: any = await sentimentApi.getRegions()
+    const res: any = await aiAnalysisApi.getRegions()
     regions.value = res
   } catch (error) {
     console.error('获取地区列表失败', error)
   }
 }
 
-// 获取舆情数据
+// 获取分析数据
 const fetchData = async () => {
   loading.value = true
   try {
-    const res: any = await sentimentApi.getSentimentData({
+    const res: any = await aiAnalysisApi.getAnalysisData({
       platform: filterForm.platform,
       region: filterForm.region,
       days: filterForm.days
     })
-    sentimentDataList.value = res
+    analysisDataList.value = res
     pagination.total = res.length
 
     // 更新统计数据
     updateStats(res)
   } catch (error) {
-    ElMessage.error('获取舆情数据失败')
+    ElMessage.error('获取数据失败')
   } finally {
     loading.value = false
   }
@@ -455,12 +455,12 @@ const fetchData = async () => {
 
 // 更新统计数据
 const updateStats = (data: any[]) => {
-  sentimentStats.value[0].value = data.length
-  sentimentStats.value[1].value = data.filter((d: any) => d.has_analysis).length
-  sentimentStats.value[2].value = data.filter((d: any) =>
+  analysisStats.value[0].value = data.length
+  analysisStats.value[1].value = data.filter((d: any) => d.has_analysis).length
+  analysisStats.value[2].value = data.filter((d: any) =>
     ['Google News', 'Instagram', 'Facebook', 'TikTok'].includes(d.platform)
   ).length
-  sentimentStats.value[3].value = data.filter((d: any) =>
+  analysisStats.value[3].value = data.filter((d: any) =>
     ['小红书', '抖音', '知乎'].includes(d.platform)
   ).length
 }
@@ -470,7 +470,7 @@ const fetchDashboard = async () => {
   if (!filterForm.region) return
 
   try {
-    const res: any = await sentimentApi.getDashboard({
+    const res: any = await aiAnalysisApi.getDashboard({
       region: filterForm.region,
       platform: filterForm.platform,
       days: filterForm.days
@@ -495,19 +495,19 @@ const submitAdd = async () => {
   addFormRef.value?.validate(async (valid: boolean) => {
     if (valid) {
       try {
-        await sentimentApi.createSentimentData(addForm)
-        ElMessage.success('新增成功')
-        showAddDialog.value = false
-        fetchData()
-        // 重置表单
-        addForm.content = ''
-        addForm.platform = ''
-        addForm.region = ''
-        addForm.author = ''
-        addForm.post_url = ''
-      } catch (error) {
-        ElMessage.error('新增失败')
-      }
+          await aiAnalysisApi.createAnalysisData(addForm)
+          ElMessage.success('新增成功')
+          showAddDialog.value = false
+          fetchData()
+          // 重置表单
+          addForm.content = ''
+          addForm.platform = ''
+          addForm.region = ''
+          addForm.author = ''
+          addForm.post_url = ''
+        } catch (error) {
+          ElMessage.error('新增失败')
+        }
     }
   })
 }
@@ -532,7 +532,7 @@ const submitUpload = async () => {
   try {
     const formData = new FormData()
     formData.append('file', uploadFile.value)
-    await sentimentApi.uploadFile(formData, uploadForm.platform, uploadForm.region)
+    await aiAnalysisApi.uploadFile(formData, uploadForm.platform, uploadForm.region)
     ElMessage.success('导入成功')
     showUploadDialog.value = false
     fetchData()
@@ -553,7 +553,7 @@ const submitAnalyze = async () => {
   analyzing.value = true
   try {
     const dataIds = selectedData.value.map(d => d.id)
-    await sentimentApi.analyzeSentiment({
+    await aiAnalysisApi.analyzeData({
       data_ids: dataIds,
       aspects: analyzeForm.aspects,
       use_ai: analyzeForm.use_ai
@@ -576,7 +576,7 @@ const deleteData = async (row: any) => {
       cancelButtonText: '取消',
       type: 'warning'
     })
-    await sentimentApi.deleteSentimentData(row.id)
+    await aiAnalysisApi.deleteAnalysisData(row.id)
     ElMessage.success('删除成功')
     fetchData()
   } catch (error: any) {
@@ -603,8 +603,8 @@ const getPlatformType = (platform: string) => {
   return overseas.includes(platform) ? 'warning' : 'success'
 }
 
-// 获取情感类型
-const getSentimentType = (score: number) => {
+// 获取分析类型
+const getAnalysisType = (score: number) => {
   if (score > 0.3) return 'success'
   if (score < -0.3) return 'danger'
   return 'info'
@@ -711,7 +711,15 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .sentiment-container {
+  background-color: #ffffff;
   padding: 20px;
+}
+
+.page-title {
+  color: #000000;
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 20px;
 }
 
 .stats-row {
@@ -722,6 +730,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   padding: 10px;
+  background-color: #ffffff;
 }
 
 .stat-icon {
@@ -742,33 +751,40 @@ onMounted(() => {
 .stat-value {
   font-size: 24px;
   font-weight: bold;
-  color: #303133;
+  color: #000000;
 }
 
 .stat-label {
   font-size: 14px;
-  color: #909399;
+  color: #666666;
   margin-top: 5px;
 }
 
 .filter-card {
   margin-bottom: 20px;
+  :deep(.el-card__body) {
+    background-color: #ffffff;
+  }
 
   .action-buttons {
     margin-top: 15px;
     padding-top: 15px;
-    border-top: 1px solid #ebeef5;
+    border-top: 1px solid #e0e0e0;
   }
 }
 
 .list-card {
   margin-bottom: 20px;
+  :deep(.el-card__body) {
+    background-color: #ffffff;
+  }
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  color: #000000;
 }
 
 .pagination {
@@ -777,6 +793,10 @@ onMounted(() => {
 }
 
 .dashboard-view {
+  :deep(.el-card__body) {
+    background-color: #ffffff;
+  }
+  
   .score-display {
     text-align: center;
     padding: 20px;
@@ -788,7 +808,7 @@ onMounted(() => {
 
     .score-label {
       font-size: 16px;
-      color: #909399;
+      color: #666666;
       margin-top: 10px;
     }
   }
@@ -808,12 +828,12 @@ onMounted(() => {
 
     h4 {
       margin-bottom: 10px;
-      color: #409EFF;
+      color: #000000;
     }
 
     p {
       line-height: 1.8;
-      color: #606266;
+      color: #333333;
       white-space: pre-wrap;
     }
   }
@@ -823,7 +843,7 @@ onMounted(() => {
 
     h4 {
       margin-bottom: 10px;
-      color: #67C23A;
+      color: #000000;
     }
 
     .brand-tag {

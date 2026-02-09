@@ -29,11 +29,15 @@ const router = createRouter({
           meta: { title: '市场洞察', icon: 'TrendCharts' }
         },
         {
-          path: 'sentiment',
-          name: 'Sentiment',
-          component: () => import('@/views/sentiment/SentimentView.vue'),
-          meta: { title: '舆情分析', icon: 'ChatDotRound' }
-        },
+      path: 'ai-analysis',
+      name: 'AIAnalysis',
+      component: () => import('@/views/sentiment/SentimentView.vue'),
+      meta: { title: '舆情分析', icon: 'DataAnalysis' }
+    },
+    {
+      path: 'sentiment',
+      redirect: '/ai-analysis'
+    },
         {
           path: 'competitor',
           name: 'Competitor',
