@@ -34,9 +34,11 @@ async def list_analysis_data(
     platform: Optional[str] = None,
     region: Optional[str] = None,
     days: int = Query(default=7, ge=1, le=90),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=20, ge=1, le=100),
     db: Session = Depends(get_db)
 ):
-    """获取分析数据列表"""
+    """获取分析数据列表 - 支持分页"""
     query = db.query(SentimentData)
     
     if platform:
@@ -47,7 +49,20 @@ async def list_analysis_data(
     start_date = datetime.now() - timedelta(days=days)
     query = query.filter(SentimentData.created_at >= start_date)
     
-    return query.order_by(SentimentData.created_at.desc()).limit(100).all()
+    # 获取总数
+    total = query.count()
+    
+    # 应用分页
+    offset = (page - 1) * page_size
+    items = query.order_by(SentimentData.created_at.desc()).offset(offset).limit(page_size).all()
+    
+    return {
+        "items": items,
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+        "total_pages": (total + page_size - 1) // page_size
+    }
 
 
 @router.post("/data", response_model=SentimentDataResponse)
@@ -254,15 +269,30 @@ async def get_analysis_dashboard(
 @router.get("/analyses", response_model=List[SentimentAnalysisResponse])
 async def list_analyses(
     data_id: Optional[int] = None,
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=20, ge=1, le=100),
     db: Session = Depends(get_db)
 ):
-    """获取AI分析结果列表"""
+    """获取AI分析结果列表 - 支持分页"""
     query = db.query(SentimentAnalysis)
     
     if data_id:
         query = query.filter(SentimentAnalysis.sentiment_data_id == data_id)
     
-    return query.order_by(SentimentAnalysis.created_at.desc()).limit(100).all()
+    # 获取总数
+    total = query.count()
+    
+    # 应用分页
+    offset = (page - 1) * page_size
+    items = query.order_by(SentimentAnalysis.created_at.desc()).offset(offset).limit(page_size).all()
+    
+    return {
+        "items": items,
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+        "total_pages": (total + page_size - 1) // page_size
+    }
 
 
 @router.delete("/data/{data_id}")

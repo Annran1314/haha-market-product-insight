@@ -30,9 +30,11 @@ async def list_intelligence(
     region: Optional[str] = None,
     source_type: Optional[str] = None,
     days: int = Query(default=30, ge=1, le=365),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=20, ge=1, le=100),
     db: Session = Depends(get_db)
 ):
-    """获取市场情报列表"""
+    """获取市场情报列表 - 支持分页"""
     query = db.query(MarketIntelligence)
     
     if region:
@@ -44,7 +46,20 @@ async def list_intelligence(
     start_date = datetime.now() - timedelta(days=days)
     query = query.filter(MarketIntelligence.created_at >= start_date)
     
-    return query.order_by(MarketIntelligence.created_at.desc()).all()
+    # 获取总数
+    total = query.count()
+    
+    # 应用分页
+    offset = (page - 1) * page_size
+    items = query.order_by(MarketIntelligence.created_at.desc()).offset(offset).limit(page_size).all()
+    
+    return {
+        "items": items,
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+        "total_pages": (total + page_size - 1) // page_size
+    }
 
 
 @router.post("/intelligence", response_model=MarketIntelligenceResponse)

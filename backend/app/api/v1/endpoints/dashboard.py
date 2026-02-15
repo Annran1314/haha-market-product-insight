@@ -5,9 +5,10 @@ from sqlalchemy import func
 from datetime import datetime, timedelta
 
 from app.core.database import get_db
+from app.core.cache import cache, get_cache_key, CACHE_TTLS
 from app.models.market_intelligence import MarketIntelligence, MarketReport
 from app.models.sentiment import SentimentData, SentimentAnalysis
-from app.models.competitor import Competitor, CompetitorChange
+from app.models.competitor import Competitor, CompetitorChange, CompetitorProduct
 from app.models.battle_card import BattleCard
 from app.core.config import settings
 
@@ -16,9 +17,13 @@ router = APIRouter()
 
 @router.get("/overview")
 async def get_dashboard_overview(db: Session = Depends(get_db)):
-    """获取仪表盘概览数据"""
+    """获取仪表盘概览数据 - 带缓存"""
     
-    # 统计数据
+    cache_key = get_cache_key("dash", "overview")
+    cached = cache.get(cache_key)
+    if cached:
+        return cached
+    
     stats = {
         "total_intelligence": db.query(MarketIntelligence).count(),
         "total_sentiment_data": db.query(SentimentData).count(),
@@ -27,7 +32,6 @@ async def get_dashboard_overview(db: Session = Depends(get_db)):
         "pending_changes": db.query(CompetitorChange).filter(CompetitorChange.is_read == False).count()
     }
     
-    # 近期趋势 (最近7天)
     last_7_days = datetime.now() - timedelta(days=7)
     
     recent_trends = {
@@ -42,15 +46,13 @@ async def get_dashboard_overview(db: Session = Depends(get_db)):
         ).count()
     }
     
-    # 地区分布
     region_distribution = db.query(
         MarketIntelligence.region,
         func.count(MarketIntelligence.id)
     ).group_by(MarketIntelligence.region).all()
     
-    # 竞品活跃度
     competitor_activity = []
-    for competitor_name in settings.COMPETITORS[:5]:  # 前5个竞品
+    for competitor_name in settings.COMPETITORS[:5]:
         change_count = db.query(CompetitorChange).join(Competitor).filter(
             Competitor.name == competitor_name,
             CompetitorChange.detected_at >= last_7_days
@@ -60,7 +62,7 @@ async def get_dashboard_overview(db: Session = Depends(get_db)):
             "changes_7d": change_count
         })
     
-    return {
+    result = {
         "stats": stats,
         "recent_trends": recent_trends,
         "region_distribution": [
@@ -69,6 +71,10 @@ async def get_dashboard_overview(db: Session = Depends(get_db)):
         "competitor_activity": competitor_activity,
         "last_updated": datetime.now().isoformat()
     }
+    
+    cache.set(cache_key, result, CACHE_TTLS.get('dashboard_overview', 60))
+    
+    return result
 
 
 @router.get("/sentiment-trend")
@@ -76,10 +82,15 @@ async def get_sentiment_trend(
     days: int = 30,
     db: Session = Depends(get_db)
 ):
-    """获取情感趋势数据"""
+    """获取情感趋势数据 - 带缓存"""
+    
+    cache_key = get_cache_key("dash", "sentiment_trend", days=days)
+    cached = cache.get(cache_key)
+    if cached:
+        return cached
+    
     start_date = datetime.now() - timedelta(days=days)
     
-    # 按天聚合情感数据
     daily_sentiment = db.query(
         func.date(SentimentData.created_at).label('date'),
         func.avg(SentimentAnalysis.overall_sentiment).label('avg_sentiment'),
@@ -90,7 +101,7 @@ async def get_sentiment_trend(
         func.date(SentimentData.created_at)
     ).order_by('date').all()
     
-    return {
+    result = {
         "trend": [
             {
                 "date": str(d.date),
@@ -100,26 +111,32 @@ async def get_sentiment_trend(
             for d in daily_sentiment
         ]
     }
+    
+    cache.set(cache_key, result, CACHE_TTLS.get('dashboard_charts', 300))
+    
+    return result
 
 
 @router.get("/region-comparison")
 async def get_region_comparison(db: Session = Depends(get_db)):
-    """获取地区对比数据"""
+    """获取地区对比数据 - 带缓存"""
+    
+    cache_key = get_cache_key("dash", "region_comparison")
+    cached = cache.get(cache_key)
+    if cached:
+        return cached
     
     region_data = []
     
     for region in settings.REGIONS:
-        # 情报数量
         intel_count = db.query(MarketIntelligence).filter(
             MarketIntelligence.region == region
         ).count()
         
-        # 舆情数量
         sentiment_count = db.query(SentimentData).filter(
             SentimentData.region == region
         ).count()
         
-        # 平均情感得分
         avg_sentiment = db.query(func.avg(SentimentAnalysis.overall_sentiment)).join(
             SentimentData
         ).filter(SentimentData.region == region).scalar()
@@ -131,7 +148,11 @@ async def get_region_comparison(db: Session = Depends(get_db)):
             "avg_sentiment": round(float(avg_sentiment), 2) if avg_sentiment else 0
         })
     
-    return {"regions": region_data}
+    result = {"regions": region_data}
+    
+    cache.set(cache_key, result, CACHE_TTLS.get('dashboard_charts', 300))
+    
+    return result
 
 
 @router.get("/competitor-matrix")

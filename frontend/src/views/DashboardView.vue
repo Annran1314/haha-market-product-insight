@@ -59,7 +59,7 @@
               <el-button text type="primary" @click="viewAllAlerts">查看全部</el-button>
             </div>
           </template>
-          <el-timeline>
+          <el-timeline v-if="recentAlerts.length > 0">
             <el-timeline-item
               v-for="alert in recentAlerts"
               :key="alert.id"
@@ -70,6 +70,13 @@
               <p class="alert-desc">{{ alert.description }}</p>
             </el-timeline-item>
           </el-timeline>
+          <EmptyState
+            v-else
+            icon="Warning"
+            title="暂无预警信息"
+            description="当前没有需要关注的预警"
+            :actions="[{ text: '开始数据采集', type: 'primary', handler: () => {} }]"
+          />
         </el-card>
       </el-col>
       
@@ -112,6 +119,7 @@ import * as echarts from 'echarts'
 import dayjs from 'dayjs'
 import { dashboardApi } from '@/api/dashboard'
 import { ElMessage } from 'element-plus'
+import EmptyState from '@/components/EmptyState.vue'
 
 const statCards = ref([
   { key: 'intelligence', label: '市场情报', value: 0, icon: 'Document', color: '#409EFF' },
@@ -367,6 +375,171 @@ onUnmounted(() => {
       color: #333333;
       font-size: 13px;
       margin-top: 4px;
+    }
+  }
+  
+  // 响应式设计
+  @media (max-width: 1200px) {
+    .stat-row {
+      .el-col {
+        margin-bottom: 12px;
+      }
+    }
+    
+    .chart-row {
+      .el-col {
+        margin-bottom: 20px;
+      }
+    }
+  }
+  
+  @media (max-width: 768px) {
+    padding: 12px;
+    
+    .stat-row {
+      margin-bottom: 12px;
+      
+      .stat-card {
+        :deep(.el-card__body) {
+          padding: 12px;
+        }
+        
+        .stat-icon {
+          width: 40px;
+          height: 40px;
+        }
+        
+        .stat-info {
+          .stat-value {
+            font-size: 20px;
+          }
+          
+          .stat-label {
+            font-size: 11px;
+          }
+        }
+      }
+    }
+    
+    .chart-row {
+      margin-bottom: 12px;
+      
+      .chart-card {
+        .card-header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 8px;
+        }
+        
+        .chart-container {
+          height: 250px;
+        }
+      }
+    }
+    
+    .info-row {
+      .el-col {
+        margin-bottom: 16px;
+      }
+    }
+  }
+  
+  @media (max-width: 480px) {
+    padding: 8px;
+    
+    .stat-row {
+      .stat-card {
+        :deep(.el-card__body) {
+          padding: 8px;
+        }
+        
+        .stat-icon {
+          width: 36px;
+          height: 36px;
+        }
+        
+        .stat-info {
+          .stat-value {
+            font-size: 18px;
+          }
+        }
+      }
+    }
+    
+    .chart-card {
+      .chart-container {
+        height: 200px;
+      }
+    }
+  }
+  
+  @media (min-width: 2560px) {
+    padding: 32px;
+    
+    .stat-row {
+      margin-bottom: 32px;
+      
+      .stat-card {
+        :deep(.el-card__body) {
+          padding: 24px;
+        }
+        
+        .stat-icon {
+          width: 56px;
+          height: 56px;
+        }
+        
+        .stat-info {
+          .stat-value {
+            font-size: 28px;
+          }
+          
+          .stat-label {
+            font-size: 14px;
+          }
+        }
+      }
+    }
+    
+    .chart-row {
+      margin-bottom: 32px;
+      
+      .chart-card {
+        .chart-container {
+          height: 400px;
+        }
+      }
+    }
+  }
+  
+  @media (min-width: 3840px) {
+    padding: 48px;
+    
+    .stat-row {
+      margin-bottom: 48px;
+      
+      .stat-card {
+        :deep(.el-card__body) {
+          padding: 32px;
+        }
+        
+        .stat-icon {
+          width: 64px;
+          height: 64px;
+        }
+        
+        .stat-info {
+          .stat-value {
+            font-size: 32px;
+          }
+        }
+      }
+    }
+    
+    .chart-card {
+      .chart-container {
+        height: 500px;
+      }
     }
   }
 }
