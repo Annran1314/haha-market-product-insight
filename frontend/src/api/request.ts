@@ -28,12 +28,15 @@ request.interceptors.request.use(
 // 响应拦截器
 request.interceptors.response.use(
   (response) => {
+    console.log('API响应:', response.config.url, response.data)
     return response.data
   },
   (error) => {
+    console.error('API错误:', error.config?.url, error)
     const { response } = error
     
     if (response) {
+      console.error('错误响应:', response.status, response.data)
       switch (response.status) {
         case 401:
           ElMessage.error('登录已过期，请重新登录')
@@ -54,6 +57,7 @@ request.interceptors.response.use(
           ElMessage.error(response.data?.detail || '请求失败')
       }
     } else {
+      console.error('网络错误详情:', error.message)
       ElMessage.error('网络错误')
     }
     

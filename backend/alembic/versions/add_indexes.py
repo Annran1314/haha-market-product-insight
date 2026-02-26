@@ -10,7 +10,7 @@ import sqlalchemy as sa
 
 
 revision = 'add_indexes'
-down_revision = None
+down_revision = '84640116520a'
 branch_labels = None
 depends_on = None
 

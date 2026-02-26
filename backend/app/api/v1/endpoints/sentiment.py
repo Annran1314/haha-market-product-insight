@@ -10,7 +10,8 @@ from app.schemas.sentiment import (
     SentimentDataCreate,
     SentimentDataResponse,
     SentimentAnalysisResponse,
-    SentimentDashboard
+    SentimentDashboard,
+    PaginatedResponse
 )
 from app.models.sentiment import SentimentData, SentimentAnalysis
 from app.services.ai.sentiment_analyzer import SentimentAnalyzer
@@ -29,7 +30,7 @@ async def get_platforms():
     }
 
 
-@router.get("/data", response_model=List[SentimentDataResponse])
+@router.get("/data", response_model=PaginatedResponse[SentimentDataResponse])
 async def list_analysis_data(
     platform: Optional[str] = None,
     region: Optional[str] = None,
@@ -266,7 +267,7 @@ async def get_analysis_dashboard(
     )
 
 
-@router.get("/analyses", response_model=List[SentimentAnalysisResponse])
+@router.get("/analyses")
 async def list_analyses(
     data_id: Optional[int] = None,
     page: int = Query(default=1, ge=1),

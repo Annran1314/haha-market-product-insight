@@ -25,8 +25,8 @@
             <div class="card-header">
               <span>AI分析趋势</span>
               <el-radio-group v-model="trendDays" size="small" @change="fetchAIAnalysisTrend">
-                <el-radio-button :label="7">近7天</el-radio-button>
-                <el-radio-button :label="30">近30天</el-radio-button>
+                <el-radio-button :value="7">近7天</el-radio-button>
+                <el-radio-button :value="30">近30天</el-radio-button>
               </el-radio-group>
             </div>
           </template>

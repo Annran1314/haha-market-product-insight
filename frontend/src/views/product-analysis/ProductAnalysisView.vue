@@ -288,8 +288,8 @@
         </el-form-item>
         <el-form-item label="话术类型" prop="category">
           <el-radio-group v-model="addScriptForm.category">
-            <el-radio label="attack">攻击型（竞品攻击我们）</el-radio>
-            <el-radio label="defense">防御型（客户质疑我们）</el-radio>
+            <el-radio value="attack">攻击型（竞品攻击我们）</el-radio>
+            <el-radio value="defense">防御型（客户质疑我们）</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="竞品话术" prop="competitor_script">

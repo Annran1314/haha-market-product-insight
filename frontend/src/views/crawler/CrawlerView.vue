@@ -100,10 +100,10 @@
             <div class="task-header">
               <span>任务列表</span>
               <el-radio-group v-model="taskFilter" size="small">
-                <el-radio-button label="">全部</el-radio-button>
-                <el-radio-button label="competitor">竞品</el-radio-button>
-                <el-radio-button label="sentiment">舆情</el-radio-button>
-                <el-radio-button label="news">新闻</el-radio-button>
+                <el-radio-button value="">全部</el-radio-button>
+                <el-radio-button value="competitor">竞品</el-radio-button>
+                <el-radio-button value="sentiment">舆情</el-radio-button>
+                <el-radio-button value="news">新闻</el-radio-button>
               </el-radio-group>
             </div>
           </template>

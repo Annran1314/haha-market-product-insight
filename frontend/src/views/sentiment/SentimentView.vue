@@ -76,8 +76,8 @@
         <div class="card-header">
           <span>AI分析数据列表</span>
           <el-radio-group v-model="viewMode" size="small">
-            <el-radio-button label="list">列表</el-radio-button>
-            <el-radio-button label="dashboard">仪表盘</el-radio-button>
+            <el-radio-button value="list">列表</el-radio-button>
+            <el-radio-button value="dashboard">仪表盘</el-radio-button>
           </el-radio-group>
         </div>
       </template>
@@ -441,11 +441,11 @@ const fetchData = async () => {
       region: filterForm.region,
       days: filterForm.days
     })
-    analysisDataList.value = res
-    pagination.total = res.length
+    analysisDataList.value = res.items || res
+    pagination.total = res.total || res.length
 
     // 更新统计数据
-    updateStats(res)
+    updateStats(res.items || res)
   } catch (error) {
     ElMessage.error('获取数据失败')
   } finally {

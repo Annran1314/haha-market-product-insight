@@ -67,8 +67,8 @@
       <div class="section-header">
         <h2 class="section-title">市场情报列表</h2>
         <el-radio-group v-model="viewMode" size="small" class="view-mode-toggle">
-          <el-radio-button label="list">列表</el-radio-button>
-          <el-radio-button label="chart">图表</el-radio-button>
+          <el-radio-button value="list">列表</el-radio-button>
+          <el-radio-button value="chart">图表</el-radio-button>
         </el-radio-group>
       </div>
       
@@ -426,11 +426,11 @@ const fetchIntelligence = async () => {
       source_type: filterForm.sourceType,
       days: filterForm.days
     })
-    intelligenceList.value = res
-    pagination.total = res.length
+    intelligenceList.value = res.items || res
+    pagination.total = res.total || res.length
     
     // 更新统计数据
-    updateStats(res)
+    updateStats(res.items || res)
   } catch (error) {
     ElMessage.error('获取情报列表失败')
   } finally {

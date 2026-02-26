@@ -286,7 +286,7 @@ const fetchSystemStats = async () => {
 // 获取系统日志
 const fetchSystemLogs = async () => {
   try {
-    const res: any = await adminApi.getSystemLogs()
+    const res: any = await adminApi.getSystemLogs(100)
     systemLogs.value = res.logs
   } catch (error) {
     console.error('获取系统日志失败', error)

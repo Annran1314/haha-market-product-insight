@@ -9,7 +9,8 @@ from app.api.v1.endpoints import (
     dashboard,
     crawler,
     admin,
-    product_analysis
+    product_analysis,
+    user_list
 )
 
 api_router = APIRouter()
@@ -58,4 +59,10 @@ api_router.include_router(
     admin.router, 
     prefix="/admin", 
     tags=["后台管理"]
+)
+
+api_router.include_router(
+    user_list.router, 
+    prefix="/user-list", 
+    tags=["用户列表"]
 )

@@ -9,7 +9,8 @@ from app.schemas.market_intelligence import (
     MarketIntelligenceResponse,
     MarketReportCreate,
     MarketReportResponse,
-    MarketAnalysisRequest
+    MarketAnalysisRequest,
+    PaginatedResponse
 )
 from app.models.market_intelligence import MarketIntelligence, MarketReport
 from app.services.ai.analyzer import AIAnalyzer
@@ -25,7 +26,7 @@ async def get_regions():
     return settings.REGIONS
 
 
-@router.get("/intelligence", response_model=List[MarketIntelligenceResponse])
+@router.get("/intelligence", response_model=PaginatedResponse[MarketIntelligenceResponse])
 async def list_intelligence(
     region: Optional[str] = None,
     source_type: Optional[str] = None,

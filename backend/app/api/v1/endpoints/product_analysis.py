@@ -486,52 +486,85 @@ async def get_scripts(
     db: Session = Depends(get_db)
 ):
     """获取销售话术列表"""
-    # 从BattleCard中提取话术
     scripts = []
     cards = db.query(BattleCard).all()
     
     script_id = 1
     for card in cards:
         if card.advantage_scripts:
-            for scenario_name, script_content in card.advantage_scripts.items():
-                scripts.append({
-                    "id": script_id,
-                    "title": f"{card.target_competitor} - {scenario_name}",
-                    "competitor_id": 0,
-                    "competitor_name": card.target_competitor,
-                    "scenario": scenario_name,
-                    "competitor_script": "竞品常见话术...",
-                    "response_script": script_content,
-                    "key_points": ["突出优势", "数据支撑"],
-                    "effectiveness_rating": 4.0,
-                    "usage_count": 50,
-                    "created_at": card.created_at.isoformat() if card.created_at else "",
-                    "updated_at": card.updated_at.isoformat() if card.updated_at else ""
-                })
-                script_id += 1
+            if isinstance(card.advantage_scripts, dict):
+                for scenario_name, script_content in card.advantage_scripts.items():
+                    scripts.append({
+                        "id": script_id,
+                        "title": f"{card.target_competitor} - {scenario_name}",
+                        "competitor_id": 0,
+                        "competitor_name": card.target_competitor,
+                        "scenario": scenario_name,
+                        "competitor_script": "竞品常见话术...",
+                        "response_script": script_content,
+                        "key_points": ["突出优势", "数据支撑"],
+                        "effectiveness_rating": 4.0,
+                        "usage_count": 50,
+                        "created_at": card.created_at.isoformat() if card.created_at else "",
+                        "updated_at": card.updated_at.isoformat() if card.updated_at else ""
+                    })
+                    script_id += 1
+            elif isinstance(card.advantage_scripts, list):
+                for i, script_content in enumerate(card.advantage_scripts):
+                    scripts.append({
+                        "id": script_id,
+                        "title": f"{card.target_competitor} - 优势话术{i+1}",
+                        "competitor_id": 0,
+                        "competitor_name": card.target_competitor,
+                        "scenario": "优势应对",
+                        "competitor_script": "竞品常见话术...",
+                        "response_script": script_content,
+                        "key_points": ["突出优势", "数据支撑"],
+                        "effectiveness_rating": 4.0,
+                        "usage_count": 50,
+                        "created_at": card.created_at.isoformat() if card.created_at else "",
+                        "updated_at": card.updated_at.isoformat() if card.updated_at else ""
+                    })
+                    script_id += 1
         
         if card.weakness_responses:
-            for scenario_name, script_content in card.weakness_responses.items():
-                scripts.append({
-                    "id": script_id,
-                    "title": f"{card.target_competitor} - {scenario_name}应对",
-                    "competitor_id": 0,
-                    "competitor_name": card.target_competitor,
-                    "scenario": scenario_name,
-                    "competitor_script": "竞品攻击点...",
-                    "response_script": script_content,
-                    "key_points": ["化解异议", "转移焦点"],
-                    "effectiveness_rating": 4.0,
-                    "usage_count": 40,
-                    "created_at": card.created_at.isoformat() if card.created_at else "",
-                    "updated_at": card.updated_at.isoformat() if card.updated_at else ""
-                })
-                script_id += 1
+            if isinstance(card.weakness_responses, dict):
+                for scenario_name, script_content in card.weakness_responses.items():
+                    scripts.append({
+                        "id": script_id,
+                        "title": f"{card.target_competitor} - {scenario_name}应对",
+                        "competitor_id": 0,
+                        "competitor_name": card.target_competitor,
+                        "scenario": scenario_name,
+                        "competitor_script": "竞品攻击点...",
+                        "response_script": script_content,
+                        "key_points": ["化解异议", "转移焦点"],
+                        "effectiveness_rating": 4.0,
+                        "usage_count": 40,
+                        "created_at": card.created_at.isoformat() if card.created_at else "",
+                        "updated_at": card.updated_at.isoformat() if card.updated_at else ""
+                    })
+                    script_id += 1
+            elif isinstance(card.weakness_responses, list):
+                for i, script_content in enumerate(card.weakness_responses):
+                    scripts.append({
+                        "id": script_id,
+                        "title": f"{card.target_competitor} - 劣势应对{i+1}",
+                        "competitor_id": 0,
+                        "competitor_name": card.target_competitor,
+                        "scenario": "劣势应对",
+                        "competitor_script": "竞品攻击点...",
+                        "response_script": script_content,
+                        "key_points": ["化解异议", "转移焦点"],
+                        "effectiveness_rating": 4.0,
+                        "usage_count": 40,
+                        "created_at": card.created_at.isoformat() if card.created_at else "",
+                        "updated_at": card.updated_at.isoformat() if card.updated_at else ""
+                    })
+                    script_id += 1
     
-    # 合并静态示例数据
     all_scripts = SALES_SCRIPTS + scripts
     
-    # 过滤
     if competitor_id:
         all_scripts = [s for s in all_scripts if s["competitor_id"] == competitor_id]
     if scenario:
